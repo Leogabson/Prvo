@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pricing &amp; Disclosure Protocol // prvo.</title>
+<!-- Typography & Material Symbols -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS Engine -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-low": "#f9f3ea",
+            "surface-variant": "#e8e2d9",
+            "tertiary": "#754e00",
+            "on-tertiary-container": "#fff0df",
+            "outline-variant": "#e2bfb6",
+            "on-background": "#1e1b16",
+            "on-tertiary-fixed-variant": "#614000",
+            "tertiary-container": "#94650b",
+            "on-secondary": "#ffffff",
+            "primary-container": "#c93b17",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed-variant": "#0f5042",
+            "surface-tint": "#b22b05",
+            "on-primary-fixed-variant": "#8a1c00",
+            "secondary-fixed-dim": "#96d3bf",
+            "error": "#ba1a1a",
+            "primary-fixed": "#ffdad2",
+            "on-tertiary-fixed": "#291800",
+            "error-container": "#ffdad6",
+            "surface-container-high": "#eee7de",
+            "secondary-container": "#afecd8",
+            "background": "#fff8f0",
+            "on-error": "#ffffff",
+            "outline": "#8e7069",
+            "on-surface-variant": "#5a413b",
+            "secondary": "#2d6859",
+            "inverse-primary": "#ffb4a2",
+            "tertiary-fixed-dim": "#f8bc60",
+            "on-tertiary": "#ffffff",
+            "on-primary-container": "#ffeeeb",
+            "surface": "#fff8f0",
+            "surface-bright": "#fff8f0",
+            "surface-dim": "#dfd9d0",
+            "secondary-fixed": "#b2efdb",
+            "primary": "#a52400",
+            "primary-fixed-dim": "#ffb4a2",
+            "inverse-on-surface": "#f6f0e7",
+            "surface-container": "#f3ede4",
+            "on-secondary-fixed": "#002019",
+            "on-secondary-container": "#326d5d",
+            "on-primary-fixed": "#3c0700",
+            "tertiary-fixed": "#ffddb0",
+            "on-primary": "#ffffff",
+            "on-surface": "#1e1b16",
+            "inverse-surface": "#33302a",
+            "surface-container-highest": "#e8e2d9",
+            "on-error-container": "#93000a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "margin": "2.5rem",
+            "gutter": "1.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "margin-mobile": "1.25rem",
+            "space-2xl": "4rem",
+            "gutter-mobile": "1rem",
+            "space-xl": "2.5rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "label-mono-lg": ["Space Mono"],
+            "display-mobile": ["Newsreader"],
+            "body-md": ["Work Sans"],
+            "display": ["Newsreader"],
+            "body-sm": ["Work Sans"],
+            "headline-md": ["Newsreader"],
+            "data-metric": ["Space Mono"],
+            "headline-sm": ["Newsreader"],
+            "label-mono-sm": ["Space Mono"],
+            "body-lg": ["Work Sans"],
+            "headline-lg": ["Newsreader"],
+            "headline-lg-mobile": ["Newsreader"]
+          },
+          "fontSize": {
+            "label-mono-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "display-mobile": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "400" }],
+            "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "display": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "data-metric": ["32px", { "lineHeight": "36px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "headline-sm": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "label-mono-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "400" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.015em", "fontWeight": "500" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "500" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      background-color: #FBF8F1;
+      color: #16140F;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#FBF8F1] text-on-surface antialiased selection:bg-primary selection:text-white">
+<!-- TopNavBar (Shared Component) -->
+<header class="w-full bg-surface border-b border-[#E8E2D4] sticky top-0 z-50">
+<div class="w-full max-w-7xl mx-auto px-margin flex items-center justify-between h-16">
+<!-- Brand Logo -->
+<a class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface lowercase flex items-baseline gap-1 focus:outline-none" href="#">
+        prvo<span class="text-primary font-bold text-headline-sm">.</span>
+</a>
+<!-- Desktop Navigation Links -->
+<nav class="hidden md:flex items-center space-x-8">
+<a class="text-on-surface-variant font-label-mono-sm text-label-mono-sm hover:text-on-surface uppercase tracking-wider transition-colors duration-150" href="#">
+          Methodology
+        </a>
+<a class="text-on-surface-variant font-label-mono-sm text-label-mono-sm hover:text-on-surface uppercase tracking-wider transition-colors duration-150" href="#">
+          Indices
+        </a>
+<a class="text-on-surface-variant font-label-mono-sm text-label-mono-sm hover:text-on-surface uppercase tracking-wider transition-colors duration-150" href="#">
+          Archive
+        </a>
+<!-- Active link: Pricing -->
+<a class="text-primary font-label-mono-lg text-label-mono-lg border-b-2 border-primary pb-1" href="#">
+          Pricing
+        </a>
+</nav>
+<!-- Trailing Action Cluster -->
+<div class="flex items-center space-x-4">
+<a class="text-on-surface-variant hover:text-on-surface font-label-mono-sm text-label-mono-sm uppercase tracking-wider px-3 py-1.5 transition-colors duration-150" href="#">
+          Log In
+        </a>
+<a class="bg-primary hover:bg-[#8a1c00] active:translate-y-px text-white font-label-mono-sm text-label-mono-sm tracking-wider uppercase px-4 py-2 rounded-[6px] border border-transparent transition-all duration-150 shadow-none flex items-center gap-1.5" href="#">
+<span>Request Assessment</span>
+</a>
+</div>
+</div>
+</header>
+<!-- Main Editorial Canvas -->
+<main class="flex-grow w-full max-w-7xl mx-auto px-margin py-space-xl">
+<!-- Editorial Monograph Masthead & Metadata -->
+<div class="border-b border-[#DCD5C4] pb-space-sm mb-space-2xl">
+<div class="flex flex-col md:flex-row md:items-baseline justify-between gap-2 font-label-mono-sm text-label-mono-sm text-on-surface-variant tracking-wider uppercase">
+<div class="flex items-center gap-2">
+<span class="inline-block w-2 h-2 bg-primary rounded-none"></span>
+<span>SECTION 05 // COMMERCIAL ENGAGEMENT &amp; PROTOCOL DISCLOSURES</span>
+</div>
+<div class="text-[#575248]">
+          ED. 2024 / ARCHIVE BENCHMARK
+        </div>
+</div>
+</div>
+<!-- Section 1: Pricing -->
+<section class="mb-space-2xl">
+<!-- Section Header -->
+<div class="text-center max-w-2xl mx-auto mb-space-xl">
+<h1 class="font-display text-display text-on-surface tracking-tight mb-space-sm leading-none">
+          Pricing
+        </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Clear, uncompromised access to empirical validation protocols.
+        </p>
+</div>
+<!-- Focused Tier Card (Max-w-lg) -->
+<div class="max-w-lg mx-auto bg-surface-container-low rounded-[6px] border border-[#E8E2D4] p-space-xl relative">
+<!-- Header Tag & Archive Identity -->
+<div class="flex items-center justify-between border-b border-[#E8E2D4] pb-space-sm mb-space-lg">
+<span class="font-label-mono-sm text-label-mono-sm text-primary uppercase font-bold tracking-wider">
+            TIER 01 // INDEPENDENT INITIATIVE
+          </span>
+<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+            ACCESS: UNRESTRICTED
+          </span>
+</div>
+<!-- Tier Title & Monetary Stance -->
+<div class="mb-space-lg">
+<div class="flex items-baseline gap-2 mb-1">
+<h2 class="font-headline-lg text-headline-lg font-normal text-on-surface">
+              Free
+            </h2>
+<span class="font-label-mono-lg text-label-mono-lg text-on-surface-variant font-normal">
+              ($0 / no credit card required)
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Self-directed empirical diagnostics for technical founders and researchers verifying product-market hypothesis.
+          </p>
+</div>
+<!-- Analytical Inset / Tray for Feature Matrix -->
+<div class="bg-surface-container-lowest rounded-[6px] border border-[#E8E2D4] p-space-md mb-space-lg">
+<div class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider mb-space-sm border-b border-[#E8E2D4] pb-1">
+            Standard Included Capabilities
+          </div>
+<ul class="space-y-3 font-body-md text-body-md text-on-surface">
+<li class="flex items-start gap-2.5">
+<span class="font-label-mono-sm text-primary font-bold select-none mt-0.5">—</span>
+<span><strong class="font-medium text-on-surface">3 active ideas</strong> maintained in parallel validation registries</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="font-label-mono-sm text-primary font-bold select-none mt-0.5">—</span>
+<span><strong class="font-medium text-on-surface">3 AI analyses per day</strong> powered by live web citation extraction</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="font-label-mono-sm text-primary font-bold select-none mt-0.5">—</span>
+<span><strong class="font-medium text-on-surface">1 survey and 1 landing-page test</strong> per idea for early demand signal</span>
+</li>
+</ul>
+</div>
+<!-- Roadmap Monograph Annotation -->
+<div class="mb-space-lg flex items-center justify-between text-on-surface-variant font-label-mono-sm text-label-mono-sm italic">
+<span>* More plans coming later.</span>
+<span class="not-italic uppercase tracking-wider text-xs">V. 1.2 PROTOCOL</span>
+</div>
+<!-- Primary Action -->
+<div>
+<a class="w-full inline-flex justify-center items-center h-10 px-6 bg-[#C93B17] hover:bg-[#AE3314] active:translate-y-px text-white font-label-mono-lg text-label-mono-lg uppercase rounded-[6px] transition-all duration-150" href="#">
+            Validate my idea
+          </a>
+</div>
+<!-- Monograph Ledger Footer note inside card -->
+<div class="mt-space-md pt-space-sm border-t border-[#E8E2D4] flex justify-between items-center text-[10px] text-on-surface-variant font-label-mono-sm tracking-widest uppercase">
+<span>DATA INTEGRITY: VERIFIED</span>
+<span>NO EXPIRATION</span>
+</div>
+</div>
+</section>
+<!-- Subtle Monograph Hairline Divider -->
+<div class="relative my-space-2xl">
+<div aria-hidden="true" class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-[#DCD5C4]"></div>
+</div>
+<div class="relative flex justify-center">
+<span class="bg-[#FBF8F1] px-4 font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-widest">
+          FIG 02 // METHODOLOGY INQUIRIES &amp; FORMAL RECORD
+        </span>
+</div>
+</div>
+<!-- Section 2: FAQ -->
+<section class="max-w-4xl mx-auto mb-space-2xl" id="faq">
+<!-- Section Header -->
+<div class="mb-space-xl text-center md:text-left">
+<div class="font-label-mono-sm text-label-mono-sm text-primary tracking-wider uppercase mb-space-xs font-bold">
+          06 // DISCLOSURE PROTOCOL &amp; VERIFICATION
+        </div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">
+          Frequently asked questions
+        </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+          Archival responses regarding verification precision, source lineage, and intellectual governance.
+        </p>
+</div>
+<!-- FAQ Editorial Accordion & Registry -->
+<div class="border border-[#E8E2D4] rounded-[6px] bg-white divide-y divide-[#E8E2D4]">
+<!-- Q1 -->
+<details class="group p-space-lg transition-colors duration-150 open:bg-surface-container-low" open="">
+<summary class="flex justify-between items-center cursor-pointer list-none select-none">
+<div class="flex items-baseline gap-4 pr-4">
+<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant tracking-wider">01</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+                How accurate is the score?
+              </h3>
+</div>
+<span class="text-on-surface-variant group-open:rotate-180 transition-transform duration-150 flex items-center">
+<span class="material-symbols-outlined text-lg" data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
+</span>
+</summary>
+<div class="mt-space-md pt-space-sm border-t border-[#E8E2D4] pl-8">
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+              It is a decision aid, not a prediction. It combines research, customer signal and community feedback, and always shows how confident it is. With AI research alone it is marked Preliminary. More real evidence raises the confidence.
+            </p>
+</div>
+</details>
+<!-- Q2 -->
+<details class="group p-space-lg transition-colors duration-150 open:bg-surface-container-low">
+<summary class="flex justify-between items-center cursor-pointer list-none select-none">
+<div class="flex items-baseline gap-4 pr-4">
+<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant tracking-wider">02</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+                Where does the market data come from?
+              </h3>
+</div>
+<span class="text-on-surface-variant group-open:rotate-180 transition-transform duration-150 flex items-center">
+<span class="material-symbols-outlined text-lg" data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
+</span>
+</summary>
+<div class="mt-space-md pt-space-sm border-t border-[#E8E2D4] pl-8">
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+              From web research with sources you can open and check. Anything that is an estimate is labelled as one, and you can edit the assumptions.
+            </p>
+</div>
+</details>
+<!-- Q3 -->
+<details class="group p-space-lg transition-colors duration-150 open:bg-surface-container-low">
+<summary class="flex justify-between items-center cursor-pointer list-none select-none">
+<div class="flex items-baseline gap-4 pr-4">
+<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant tracking-wider">03</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+                Do I need customers already?
+              </h3>
+</div>
+<span class="text-on-surface-variant group-open:rotate-180 transition-transform duration-150 flex items-center">
+<span class="material-symbols-outlined text-lg" data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
+</span>
+</summary>
+<div class="mt-space-md pt-space-sm border-t border-[#E8E2D4] pl-8">
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+              No. You can start with just the idea. Prvo helps you get your first customer signal with a survey and a landing-page test.
+            </p>
+</div>
+</details>
+<!-- Q4 -->
+<details class="group p-space-lg transition-colors duration-150 open:bg-surface-container-low">
+<summary class="flex justify-between items-center cursor-pointer list-none select-none">
+<div class="flex items-baseline gap-4 pr-4">
+<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant tracking-wider">04</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+                Is my idea kept private?
+              </h3>
+</div>
+<span class="text-on-surface-variant group-open:rotate-180 transition-transform duration-150 flex items-center">
+<span class="material-symbols-outlined text-lg" data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
+</span>
+</summary>
+<div class="mt-space-md pt-space-sm border-t border-[#E8E2D4] pl-8">
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+              Your ideas are private by default. Nothing appears in the community feed unless you choose to publish it. To produce the analysis, the text you enter is processed by an AI service.
+            </p>
+</div>
+</details>
+<!-- Q5 -->
+<details class="group p-space-lg transition-colors duration-150 open:bg-surface-container-low">
+<summary class="flex justify-between items-center cursor-pointer list-none select-none">
+<div class="flex items-baseline gap-4 pr-4">
+<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant tracking-wider">05</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+                What happens after I get my verdict?
+              </h3>
+</div>
+<span class="text-on-surface-variant group-open:rotate-180 transition-transform duration-150 flex items-center">
+<span class="material-symbols-outlined text-lg" data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
+</span>
+</summary>
+<div class="mt-space-md pt-space-sm border-t border-[#E8E2D4] pl-8">
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+              You get a risk report and a clear next step. You can run more tests and re-score as new evidence arrives.
+            </p>
+</div>
+</details>
+</div>
+<!-- Editorial Note Box -->
+<div class="mt-space-lg p-space-md bg-surface-container rounded-[6px] border border-[#E8E2D4] flex flex-col md:flex-row items-center justify-between gap-space-sm text-on-surface-variant font-label-mono-sm text-label-mono-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-base text-secondary" data-icon="verified_user">verified_user</span>
+<span>HAVE A SPECIFIC REGULATORY INQUIRY?</span>
+</div>
+<div>
+<a class="text-secondary hover:text-on-surface underline underline-offset-4 decoration-1 font-bold" href="#">
+            CONTACT ARCHIVAL PROTOCOL DESK →
+          </a>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer (Shared Component) -->
+<footer class="w-full bg-surface-container-low border-t border-[#E8E2D4] mt-auto">
+<div class="w-full max-w-7xl mx-auto px-margin py-space-xl flex flex-col md:flex-row justify-between items-center gap-space-md">
+<!-- Brand & Copyright -->
+<div class="flex flex-col md:flex-row items-center gap-3 text-center md:text-left">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface lowercase">
+          prvo.
+        </span>
+<span class="hidden md:inline text-[#DCD5C4]">|</span>
+<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+          © 2024 PRVO RESEARCH ARCHIVE // AN INDEPENDENT VENTURE VALIDATION MONOGRAPH
+        </span>
+</div>
+<!-- Monograph Footer Nav Links -->
+<nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+<a class="text-on-surface-variant font-label-mono-sm text-label-mono-sm hover:text-secondary uppercase tracking-wider transition-colors duration-150 active:translate-y-px" href="#">
+          Editorial Standards
+        </a>
+<a class="text-on-surface-variant font-label-mono-sm text-label-mono-sm hover:text-secondary uppercase tracking-wider transition-colors duration-150 active:translate-y-px" href="#">
+          Disclosure Protocol
+        </a>
+<a class="text-on-surface-variant font-label-mono-sm text-label-mono-sm hover:text-secondary uppercase tracking-wider transition-colors duration-150 active:translate-y-px" href="#">
+          Data Sources
+        </a>
+<a class="text-on-surface-variant font-label-mono-sm text-label-mono-sm hover:text-secondary uppercase tracking-wider transition-colors duration-150 active:translate-y-px" href="#">
+          Terms of Access
+        </a>
+<a class="text-on-surface-variant font-label-mono-sm text-label-mono-sm hover:text-secondary uppercase tracking-wider transition-colors duration-150 active:translate-y-px" href="#">
+          Privacy Policy
+        </a>
+</nav>
+</div>
+</footer>
+</body></html>

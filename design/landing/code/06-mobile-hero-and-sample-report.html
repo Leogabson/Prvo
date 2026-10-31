@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Prvo — Empirical Venture Validation</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed": "#ffddb0",
+            "tertiary": "#754e00",
+            "surface-container-highest": "#e8e2d9",
+            "outline-variant": "#e2bfb6",
+            "tertiary-fixed-dim": "#f8bc60",
+            "on-tertiary-fixed": "#291800",
+            "on-surface": "#1e1b16",
+            "on-primary-fixed-variant": "#8a1c00",
+            "on-primary": "#ffffff",
+            "on-error": "#ffffff",
+            "on-surface-variant": "#5a413b",
+            "background": "#fff8f0",
+            "secondary-container": "#afecd8",
+            "surface-container-low": "#f9f3ea",
+            "on-secondary-fixed": "#002019",
+            "on-secondary-container": "#326d5d",
+            "secondary": "#2d6859",
+            "surface-dim": "#dfd9d0",
+            "primary-fixed": "#ffdad2",
+            "on-secondary-fixed-variant": "#0f5042",
+            "inverse-on-surface": "#f6f0e7",
+            "surface-container-high": "#eee7de",
+            "tertiary-container": "#94650b",
+            "on-primary-container": "#ffeeeb",
+            "error": "#ba1a1a",
+            "on-secondary": "#ffffff",
+            "primary-container": "#c93b17",
+            "surface-variant": "#e8e2d9",
+            "primary-fixed-dim": "#ffb4a2",
+            "on-tertiary-fixed-variant": "#614000",
+            "error-container": "#ffdad6",
+            "inverse-primary": "#ffb4a2",
+            "on-tertiary-container": "#fff0df",
+            "secondary-fixed": "#b2efdb",
+            "on-tertiary": "#ffffff",
+            "surface-container": "#f3ede4",
+            "secondary-fixed-dim": "#96d3bf",
+            "inverse-surface": "#33302a",
+            "on-error-container": "#93000a",
+            "surface": "#fff8f0",
+            "outline": "#8e7069",
+            "surface-bright": "#fff8f0",
+            "primary": "#a52400",
+            "on-background": "#1e1b16",
+            "surface-container-lowest": "#ffffff",
+            "surface-tint": "#b22b05",
+            "on-primary-fixed": "#3c0700"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-2xl": "4rem",
+            "margin": "2.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2.5rem",
+            "space-sm": "0.5rem",
+            "margin-mobile": "1.25rem",
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "gutter-mobile": "1rem"
+          },
+          "fontFamily": {
+            "label-mono-sm": ["Space Mono"],
+            "headline-sm": ["Newsreader"],
+            "headline-lg": ["Newsreader"],
+            "body-lg": ["Work Sans"],
+            "display-mobile": ["Newsreader"],
+            "label-mono-lg": ["Space Mono"],
+            "headline-lg-mobile": ["Newsreader"],
+            "data-metric": ["Space Mono"],
+            "display": ["Newsreader"],
+            "body-md": ["Work Sans"],
+            "body-sm": ["Work Sans"],
+            "headline-md": ["Newsreader"]
+          },
+          "fontSize": {
+            "label-mono-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "400" }],
+            "headline-sm": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.015em", "fontWeight": "500" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "display-mobile": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "400" }],
+            "label-mono-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "data-metric": ["32px", { "lineHeight": "36px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "display": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "400" }],
+            "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "500" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      background-color: #fff8f0;
+      color: #1e1b16;
+      font-family: 'Work Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface flex justify-center selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Mobile Viewport Frame (390px Width Container) -->
+<div class="w-full max-w-[390px] min-h-screen bg-surface flex flex-col relative border-x border-surface-container-highest">
+<!-- 1. Top Bar (TopAppBar Shared Component Adaptation) -->
+<header class="sticky top-0 z-50 bg-surface border-b border-surface-container-highest">
+<div class="px-4 py-3 flex items-center justify-between">
+<!-- Brand Wordmark -->
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface tracking-tight lowercase font-semibold">prvo.</span>
+</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-2.5">
+<button class="font-label-mono-sm text-label-mono-sm text-on-surface-variant hover:text-on-surface px-2 py-1 transition-colors">
+            Log In
+          </button>
+<button class="bg-primary-container text-on-primary font-label-mono-sm text-label-mono-sm font-bold uppercase px-3 py-1.5 rounded active:translate-y-px transition-transform shadow-none">
+            Validate my idea
+          </button>
+</div>
+</div>
+<!-- Monograph Serial & Taxonomy Ticker -->
+<div class="bg-surface-container-low px-4 py-1.5 border-t border-surface-container-highest flex items-center justify-between">
+<p class="font-label-mono-sm text-[10px] leading-tight text-on-surface-variant tracking-wider uppercase truncate">
+          MONOGRAPH NO. 04 // VENTURE FEASIBILITY — 390PX MOBILE DISPATCH
+        </p>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 px-4 py-6 flex flex-col gap-6">
+<!-- 2. Hero Section -->
+<section class="flex flex-col">
+<!-- Kicker -->
+<div class="flex items-center gap-2 mb-2">
+<span class="inline-block w-1.5 h-1.5 bg-primary-container rounded-none"></span>
+<span class="font-label-mono-sm text-label-mono-sm text-primary tracking-widest uppercase font-bold">
+            01 // VENTURE FEASIBILITY
+          </span>
+</div>
+<!-- Headline -->
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-semibold tracking-tight mb-3">
+          Proof before you build.
+        </h1>
+<!-- Subheadline -->
+<p class="font-body-md text-body-md text-on-surface-variant mb-5">
+          Describe your startup idea. Prvo gathers real evidence from market research, customers, and the community, then tells you how strong it is.
+        </p>
+<!-- CTAs -->
+<div class="flex flex-col gap-2.5 mb-5">
+<button class="w-full bg-primary-container text-on-primary font-label-mono-sm text-label-mono-sm uppercase font-bold py-3 px-4 rounded flex items-center justify-center gap-2 active:translate-y-px transition-all hover:bg-primary">
+<span>Validate my idea</span>
+<span class="font-body-md">→</span>
+</button>
+<a class="w-full bg-surface-container border border-surface-container-highest text-on-surface font-label-mono-sm text-label-mono-sm uppercase font-bold py-2.5 px-4 rounded text-center hover:bg-surface-container-high transition-colors flex items-center justify-center gap-2" href="#sample-dossier">
+<span>See a sample report</span>
+<span class="material-symbols-outlined text-sm" style="font-size: 15px;">visibility</span>
+</a>
+</div>
+<!-- Metadata Micro-Grid -->
+<div class="grid grid-cols-2 gap-px bg-surface-container-highest border border-surface-container-highest rounded mb-6">
+<div class="bg-surface-container-low p-2.5">
+<span class="block font-label-mono-sm text-[10px] uppercase text-on-surface-variant">Method</span>
+<span class="font-label-mono-sm text-label-mono-sm font-bold text-on-surface">Empirical Signal</span>
+</div>
+<div class="bg-surface-container-low p-2.5">
+<span class="block font-label-mono-sm text-[10px] uppercase text-on-surface-variant">Turnaround</span>
+<span class="font-label-mono-sm text-label-mono-sm font-bold text-on-surface">48h Monograph</span>
+</div>
+</div>
+<!-- Hero Art / Image Slot Specification -->
+<div class="relative bg-surface-container border border-surface-container-highest rounded p-5 text-center flex flex-col items-center justify-center">
+<!-- Corner Registration Marks -->
+<div class="absolute top-2 left-2 text-[9px] font-label-mono-sm text-outline select-none leading-none">+</div>
+<div class="absolute top-2 right-2 text-[9px] font-label-mono-sm text-outline select-none leading-none">+</div>
+<div class="absolute bottom-2 left-2 text-[9px] font-label-mono-sm text-outline select-none leading-none">+</div>
+<div class="absolute bottom-2 right-2 text-[9px] font-label-mono-sm text-outline select-none leading-none">+</div>
+<!-- Stylized Archival Stamp Artifact -->
+<div class="my-4 border border-dashed border-primary-container px-4 py-2.5 rounded bg-surface rotate-[-2deg] shadow-none">
+<span class="font-label-mono-sm text-[12px] font-bold text-primary-container tracking-widest uppercase block">
+              [ PROOF VERIFIED ]
+            </span>
+<span class="font-label-mono-sm text-[9px] text-on-surface-variant tracking-normal block mt-0.5">
+              FIELD TEST SAMPLE #8820
+            </span>
+</div>
+<!-- Centered Caption in Mono -->
+<p class="font-label-mono-sm text-[11px] text-on-surface-variant max-w-[260px] leading-relaxed mb-3">
+            Hero illustration: notebook page with a phone sketch and a red PROOF stamp
+          </p>
+<!-- Archival Reference Label -->
+<div class="w-full pt-2 border-t border-surface-container-highest">
+<span class="font-label-mono-sm text-[10px] text-outline tracking-wider uppercase block">
+              FIG. 01-M // TAXONOMY OF INTENT — CALIBRATED V2.4
+            </span>
+</div>
+</div>
+</section>
+<!-- 3. Section Divider & Eyebrow -->
+<div class="pt-4 border-t border-surface-container-highest flex items-center justify-between" id="sample-dossier">
+<span class="font-label-mono-sm text-label-mono-sm text-primary font-bold tracking-wider uppercase">
+          02 // EVIDENCE IN PRACTICE — SAMPLE DOSSIER
+        </span>
+</div>
+<!-- 4. Sample Report Card -->
+<section class="bg-surface-container-lowest border border-surface-container-highest rounded p-4 flex flex-col gap-4">
+<!-- Top Bar of Card -->
+<div class="flex items-center justify-between border-b border-surface-container-highest pb-3">
+<span class="bg-surface-container px-2 py-0.5 rounded border border-surface-container-highest font-label-mono-sm text-[10px] font-bold tracking-widest uppercase text-on-surface">
+            SAMPLE REPORT
+          </span>
+<span class="font-label-mono-sm text-[10px] italic text-on-surface-variant">
+            Illustrative example, not a real idea.
+          </span>
+</div>
+<!-- Subject -->
+<div>
+<span class="font-label-mono-sm text-[10px] text-on-surface-variant uppercase tracking-wider block mb-1">
+            Subject Evaluation
+          </span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface leading-tight font-medium">
+            Automated Cold-Storage Logistics Telemetry (LogiTemp)
+          </h2>
+</div>
+<!-- Score Ring Visual Section -->
+<div class="bg-surface-container-low border border-surface-container-highest rounded p-4 flex items-center gap-4">
+<!-- Circular Progress Ring (Specialty Component) -->
+<div class="relative w-20 h-20 flex-shrink-0 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 72 72">
+<circle cx="36" cy="36" fill="transparent" r="30" stroke="#e8e2d9" stroke-width="6"></circle>
+<!-- 72% Stroke-Dasharray calculation: 2 * pi * 30 ≈ 188.5, 72% = 135.7 -->
+<circle cx="36" cy="36" fill="transparent" r="30" stroke="#c93b17" stroke-dasharray="188.5" stroke-dashoffset="52.8" stroke-linecap="round" stroke-width="6"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="font-data-metric text-[18px] leading-tight font-bold text-on-surface tabular-nums">72</span>
+<span class="font-label-mono-sm text-[9px] text-on-surface-variant leading-none">/100</span>
+</div>
+</div>
+<!-- Score Context -->
+<div class="flex flex-col justify-center">
+<span class="font-label-mono-sm text-[11px] font-bold text-on-surface uppercase tracking-wide">
+              COMPOSITE VALIDITY
+            </span>
+<span class="font-label-mono-sm text-[10px] text-secondary font-medium tracking-tight mt-0.5">
+              Upper Decile Benchmark
+            </span>
+<div class="mt-2 flex items-center gap-1.5">
+<span class="font-label-mono-sm text-[10px] text-on-surface-variant">Confidence:</span>
+<span class="font-label-mono-sm text-[10px] font-bold text-on-surface">Medium</span>
+<span class="text-secondary text-[11px] tracking-tight ml-0.5 select-none font-label-mono-sm">●●●○</span>
+</div>
+</div>
+</div>
+<!-- Verdict Badge -->
+<div class="flex items-center gap-2">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#4F7A3A]/10 border border-[#4F7A3A] text-[#4F7A3A]">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check</span>
+<span class="font-label-mono-sm text-label-mono-sm font-bold uppercase">
+              Promising: test further
+            </span>
+</div>
+</div>
+<!-- Brief Evaluation Note -->
+<div class="bg-surface p-3 border-l-2 border-primary-container text-on-surface-variant">
+<p class="font-body-sm text-body-sm leading-relaxed">
+            "Clear organic pain discovered in regulated food safety segments. Core risk concentrated in hardware sales cycles."
+          </p>
+</div>
+<!-- Decomposed Criteria Mini-List -->
+<div class="flex flex-col gap-2 mt-1">
+<span class="font-label-mono-sm text-[10px] text-on-surface-variant uppercase tracking-wider">
+            Decomposed Criteria Breakdown
+          </span>
+<!-- Criterion 1 -->
+<div class="flex items-center justify-between p-2.5 bg-surface-container-low border border-surface-container-highest rounded">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-medium text-on-surface">Problem Urgency</span>
+<span class="font-label-mono-sm text-[10px] text-on-surface-variant">Regulatory Mandate Priority</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-mono-sm text-[12px] font-bold text-on-surface tabular-nums">88/100</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-label-mono-sm font-bold uppercase bg-[#1F5C4D]/10 border border-[#1F5C4D] text-[#1F5C4D]">
+                STRONG
+              </span>
+</div>
+</div>
+<!-- Criterion 2 -->
+<div class="flex items-center justify-between p-2.5 bg-surface-container-low border border-surface-container-highest rounded">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-medium text-on-surface">Market Signal</span>
+<span class="font-label-mono-sm text-[10px] text-on-surface-variant">Cold Chain Sensor Inquiries</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-mono-sm text-[12px] font-bold text-on-surface tabular-nums">64/100</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-label-mono-sm font-bold uppercase bg-[#4F7A3A]/10 border border-[#4F7A3A] text-[#4F7A3A]">
+                PROMISING
+              </span>
+</div>
+</div>
+<!-- Criterion 3 -->
+<div class="flex items-center justify-between p-2.5 bg-surface-container-low border border-surface-container-highest rounded">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-medium text-on-surface">Willingness to Pay</span>
+<span class="font-label-mono-sm text-[10px] text-on-surface-variant">Procurement Headcount Ceiling</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-mono-sm text-[12px] font-bold text-on-surface tabular-nums">52/100</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-label-mono-sm font-bold uppercase bg-[#9A6A12]/10 border border-[#9A6A12] text-[#9A6A12]">
+                MIXED
+              </span>
+</div>
+</div>
+<!-- Criterion 4 -->
+<div class="flex items-center justify-between p-2.5 bg-surface-container-low border border-surface-container-highest rounded">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-medium text-on-surface">Distribution Velocity</span>
+<span class="font-label-mono-sm text-[10px] text-on-surface-variant">9+ Month Enterprise Sales</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-mono-sm text-[12px] font-bold text-on-surface tabular-nums">34/100</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-label-mono-sm font-bold uppercase bg-[#7C2616]/10 border border-[#7C2616] text-[#7C2616]">
+                WEAK
+              </span>
+</div>
+</div>
+</div>
+<!-- Archival Subtext inside Card -->
+<div class="pt-2 border-t border-surface-container-highest flex items-center justify-between text-on-surface-variant font-label-mono-sm text-[10px]">
+<span>EVALUATION ID: #LOGI-8820</span>
+<span>DISPATCHED: 48H CYCLE</span>
+</div>
+</section>
+<!-- Contextual Action Anchor -->
+<section class="bg-surface-container-low border border-surface-container-highest rounded p-4 text-center">
+<h3 class="font-headline-sm text-[18px] leading-snug font-medium text-on-surface mb-2">
+          Need a definitive verdict on your hypothesis?
+        </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+          Every audit is conducted through raw customer dialogue, structural market friction, and unit reality.
+        </p>
+<button class="w-full bg-primary-container text-on-primary font-label-mono-sm text-label-mono-sm uppercase font-bold py-2.5 px-4 rounded active:translate-y-px transition-all">
+          Request Monograph Evaluation
+        </button>
+</section>
+</main>
+<!-- 5. Footer (Footer Shared Component Adaptation) -->
+<footer class="bg-surface-container-low border-t border-surface-container-highest px-4 py-6 flex flex-col gap-4">
+<div class="flex flex-wrap gap-x-4 gap-y-2 font-label-mono-sm text-label-mono-sm uppercase text-on-surface-variant">
+<a class="hover:text-primary transition-colors" href="#standards">Editorial Standards</a>
+<span class="text-surface-container-highest select-none">/</span>
+<a class="hover:text-primary transition-colors" href="#disclosure">Disclosure Protocol</a>
+<span class="text-surface-container-highest select-none">/</span>
+<a class="hover:text-primary transition-colors" href="#privacy">Privacy Policy</a>
+</div>
+<div class="border-t border-surface-container-highest pt-3">
+<p class="font-label-mono-sm text-[10px] leading-relaxed text-on-surface-variant uppercase">
+          © 2024 PRVO RESEARCH ARCHIVE // AN INDEPENDENT VENTURE VALIDATION MONOGRAPH. ALL RIGHTS RESERVED. ARCHIVAL RECORD REF-8820.
+        </p>
+</div>
+</footer>
+</div>
+</body></html>

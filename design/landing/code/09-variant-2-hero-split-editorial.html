@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>prvo. — Evidence Before You Build</title>
+<!-- Fonts: Newsreader (Editorial Serif), Work Sans (Clean Sans), Space Mono (Monospace Data) -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS with Forms and Container Queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface": "#FBF8F1",
+            "background": "#FBF8F1",
+            "on-surface": "#16140F",
+            "on-background": "#16140F",
+            "primary": "#C93B17",
+            "primary-container": "#C93B17",
+            "on-primary": "#ffffff",
+            "on-surface-variant": "#595346",
+            "surface-container": "#F5EFE4",
+            "surface-container-low": "#FAF6EC",
+            "surface-container-lowest": "#FFFFFF",
+            "surface-container-highest": "#E8E2D4",
+            "secondary": "#2D6859",
+            "secondary-container": "#D2EBE1",
+            "outline": "#8E7069",
+            "outline-variant": "#E8E2D4",
+            "stone-border": "#E8E2D4"
+          },
+          "borderRadius": {
+            "DEFAULT": "6px",
+            "lg": "6px",
+            "xl": "6px",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter-mobile": "1rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2.5rem",
+            "space-2xl": "4rem",
+            "margin-mobile": "1.25rem",
+            "margin": "2.5rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "display-mobile": ["Newsreader", "serif"],
+            "headline-lg-mobile": ["Newsreader", "serif"],
+            "label-mono-sm": ["Space Mono", "monospace"],
+            "body-lg": ["Work Sans", "sans-serif"],
+            "headline-md": ["Newsreader", "serif"],
+            "label-mono-lg": ["Space Mono", "monospace"],
+            "data-metric": ["Space Mono", "monospace"],
+            "body-sm": ["Work Sans", "sans-serif"],
+            "headline-sm": ["Newsreader", "serif"],
+            "display": ["Newsreader", "serif"],
+            "body-md": ["Work Sans", "sans-serif"],
+            "headline-lg": ["Newsreader", "serif"]
+          },
+          "fontSize": {
+            "display-mobile": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "label-mono-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "400" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "label-mono-lg": ["13px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "data-metric": ["36px", { "lineHeight": "38px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "display": ["54px", { "lineHeight": "60px", "letterSpacing": "-0.025em", "fontWeight": "400" }],
+            "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.015em", "fontWeight": "500" }]
+          }
+        },
+      },
+    }
+</script>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen selection:bg-outline-variant selection:text-on-surface">
+<!-- ================= TOP BAR NAVIGATION ================= -->
+<header class="w-full bg-surface border-b border-[#E8E2D4]">
+<div class="w-full max-w-7xl mx-auto px-margin flex items-center justify-between h-16">
+<!-- Brand Logo Wordmark -->
+<a class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface flex items-baseline lowercase" href="#">
+      prvo<span class="text-primary">.</span>
+</a>
+<!-- Middle Navigation Links -->
+<nav class="hidden md:flex items-center space-x-8">
+<a class="text-primary font-label-mono-sm uppercase tracking-wider border-b-2 border-primary pb-1 transition-colors duration-150" href="#methodology">Methodology</a>
+<a class="text-on-surface-variant font-label-mono-sm uppercase tracking-wider hover:text-on-surface transition-colors duration-150" href="#indices">Indices</a>
+<a class="text-on-surface-variant font-label-mono-sm uppercase tracking-wider hover:text-on-surface transition-colors duration-150" href="#archive">Archive</a>
+<a class="text-on-surface-variant font-label-mono-sm uppercase tracking-wider hover:text-on-surface transition-colors duration-150" href="#pricing">Pricing</a>
+</nav>
+<!-- Trailing Action Buttons -->
+<div class="flex items-center space-x-6">
+<a class="font-label-mono-sm text-on-surface hover:text-primary uppercase tracking-wider transition-colors duration-150" href="#">
+        Log In
+      </a>
+<a class="bg-primary text-on-primary font-label-mono-sm uppercase font-bold tracking-wider px-4 py-2.5 rounded-[6px] hover:bg-[#A52400] active:translate-y-px transition-all duration-150 inline-flex items-center justify-center border border-primary" href="#assessment">
+        Request Assessment
+      </a>
+</div>
+</div>
+</header>
+<!-- ================= MAIN CONTENT ================= -->
+<main class="w-full max-w-7xl mx-auto px-margin">
+<!-- ================= HERO SECTION (Variation 1: Asymmetric Split & Floating Action Console) ================= -->
+<section class="py-space-2xl border-b border-[#E8E2D4]">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
+<!-- Left Column: Expanded Editorial Masthead + Floating Action Console -->
+<div class="lg:col-span-7 flex flex-col justify-between pr-0 lg:pr-4">
+<div>
+<!-- Serial Monograph Tag & System Spec -->
+<div class="flex flex-wrap items-center gap-3 mb-6">
+<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-[6px] border border-[#E8E2D4] bg-surface-container-low font-label-mono-sm uppercase text-[#16140F]">
+<span class="w-2 h-2 rounded-full bg-primary inline-block"></span>
+              SERIAL MONOGRAPH NO. 04
+            </span>
+<span class="font-label-mono-sm text-on-surface-variant uppercase tracking-widest">
+              // VENTURE FEASIBILITY SPEC 104
+            </span>
+</div>
+<h1 class="font-display text-display text-[#16140F] tracking-tight leading-[1.08] text-balance">
+            Proof before you build.
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl mt-6 leading-relaxed">
+            Describe your startup idea. Prvo gathers real evidence from market research, customers, and the community, then tells you how strong it is.
+          </p>
+</div>
+<!-- Floating Action Console (Unified Input + Dual Actions) -->
+<div class="mt-8 pt-6 border-t border-[#E8E2D4]">
+<!-- Quick-Audit Input Trigger Shell -->
+<div class="bg-surface-container-low border border-[#E8E2D4] rounded-[6px] p-2 flex flex-col sm:flex-row items-stretch gap-2 mb-4">
+<div class="flex-1 flex items-center px-3 gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">terminal</span>
+<input class="w-full bg-transparent border-none p-0 text-body-sm text-[#16140F] placeholder:text-on-surface-variant/70 focus:ring-0 font-body-md" placeholder="Briefly state target customer &amp; proposed solution..." type="text"/>
+</div>
+<a class="bg-primary text-on-primary font-label-mono-sm uppercase font-bold tracking-wider px-5 py-3 rounded-[6px] hover:bg-[#A52400] active:translate-y-px transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap border border-primary" href="#assessment">
+<span>Validate my idea</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- Secondary Horizontal Actions & Dossier Trigger -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-4">
+<a class="border border-[#E8E2D4] bg-surface-container-lowest text-[#16140F] hover:border-primary font-label-mono-sm uppercase px-3.5 py-2 rounded-[6px] transition-colors inline-flex items-center gap-2" href="#sample-report">
+<span class="material-symbols-outlined text-[16px] text-primary">description</span>
+<span>Request Specimen Dossier</span>
+</a>
+<a class="text-secondary font-label-mono-sm uppercase underline underline-offset-4 hover:text-[#0F5042] transition-colors inline-flex items-center gap-1" href="#sample-report">
+<span>View Sample Report</span>
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</a>
+</div>
+<span class="font-label-mono-sm text-on-surface-variant uppercase">
+              TURNAROUND: 48H MONOGRAPH
+            </span>
+</div>
+<!-- Metrology Bar Underneath -->
+<div class="grid grid-cols-3 gap-4 pt-6 mt-6 border-t border-[#E8E2D4]">
+<div>
+<span class="block font-label-mono-sm text-on-surface-variant uppercase">Method</span>
+<span class="block font-label-mono-lg text-on-surface mt-0.5">Empirical Signal</span>
+</div>
+<div>
+<span class="block font-label-mono-sm text-on-surface-variant uppercase">Bias Tolerance</span>
+<span class="block font-label-mono-lg text-on-surface mt-0.5">Zero Simulated</span>
+</div>
+<div>
+<span class="block font-label-mono-sm text-on-surface-variant uppercase">Analysis Depth</span>
+<span class="block font-label-mono-lg text-on-surface mt-0.5">14-Page Audit</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Technical Blueprint Specification Slot (Strict Wireframe, No Stock Photo) -->
+<div class="lg:col-span-5 w-full flex">
+<div class="w-full bg-surface-container-low border border-[#E8E2D4] rounded-[6px] p-5 relative flex flex-col justify-between">
+<!-- Archival Corner Pins -->
+<div class="absolute -top-1 -left-1 w-2.5 h-2.5 border-t-2 border-l-2 border-primary"></div>
+<div class="absolute -top-1 -right-1 w-2.5 h-2.5 border-t-2 border-r-2 border-primary"></div>
+<div class="absolute -bottom-1 -left-1 w-2.5 h-2.5 border-b-2 border-l-2 border-primary"></div>
+<div class="absolute -bottom-1 -right-1 w-2.5 h-2.5 border-b-2 border-r-2 border-primary"></div>
+<!-- Technical Spec Header -->
+<div class="flex items-center justify-between border-b border-[#E8E2D4] pb-3">
+<div>
+<span class="font-label-mono-sm text-on-surface-variant uppercase block">SCHEMATIC AUDIT FILE</span>
+<span class="font-label-mono-sm text-on-surface font-bold">ARC-SYS // REF-8820B</span>
+</div>
+<div class="border border-primary bg-primary/5 text-primary px-2 py-0.5 rounded-[6px] font-label-mono-sm font-bold uppercase tracking-wider">
+              VALIDATED SPEC
+            </div>
+</div>
+<!-- Technical Schematic Wireframe Slot -->
+<div class="my-6 p-5 border border-dashed border-[#E8E2D4] rounded-[6px] bg-surface-container-lowest relative">
+<!-- Physical Proof Stamp Overlay -->
+<div class="absolute right-4 top-4 rotate-[-10deg] border-2 border-primary px-3 py-1 bg-surface-container-lowest text-primary font-label-mono-sm font-bold tracking-widest pointer-events-none">
+              PROOF VERIFIED
+            </div>
+<div class="font-label-mono-sm text-on-surface-variant uppercase tracking-wider mb-4">
+              FIG 01.1 // SYSTEM ARCHITECTURE WIREFRAME
+            </div>
+<!-- Wireframe Diagram Blueprint -->
+<div class="space-y-3">
+<div class="h-6 border border-[#E8E2D4] bg-surface-container-low rounded-[4px] flex items-center px-2 justify-between">
+<span class="font-label-mono-sm text-[10px] text-on-surface-variant">INPUT VECTOR: TELEMETRY STREAM</span>
+<span class="font-label-mono-sm text-[10px] text-secondary font-bold">100% CAPTURE</span>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div class="h-20 border border-[#E8E2D4] rounded-[4px] p-2 flex flex-col justify-between">
+<span class="font-label-mono-sm text-[10px] text-on-surface-variant">NODE A: SENSOR API</span>
+<div class="space-y-1">
+<div class="h-1 bg-[#E8E2D4] w-3/4"></div>
+<div class="h-1 bg-[#E8E2D4] w-1/2"></div>
+</div>
+<span class="font-label-mono-sm text-[9px] text-primary">STATUS: RESOLVED</span>
+</div>
+<div class="h-20 border border-[#E8E2D4] rounded-[4px] p-2 flex flex-col justify-between">
+<span class="font-label-mono-sm text-[10px] text-on-surface-variant">NODE B: AUDIT LOG</span>
+<div class="space-y-1">
+<div class="h-1 bg-[#E8E2D4] w-full"></div>
+<div class="h-1 bg-[#E8E2D4] w-2/3"></div>
+</div>
+<span class="font-label-mono-sm text-[9px] text-secondary">STATUS: ATTESTED</span>
+</div>
+</div>
+<div class="h-16 border border-[#E8E2D4] bg-surface-container-low rounded-[4px] p-2.5 flex items-center justify-between">
+<div>
+<div class="font-label-mono-sm text-[10px] text-on-surface font-bold uppercase">SYNTHESIS ENGINE RUNTIME</div>
+<div class="font-label-mono-sm text-[10px] text-on-surface-variant">COMPOSITE FRICTION COEFFICIENT: 0.18</div>
+</div>
+<span class="material-symbols-outlined text-primary text-[22px]">analytics</span>
+</div>
+</div>
+<!-- Wireframe Spec Dimension Footnote -->
+<div class="mt-4 pt-3 border-t border-[#E8E2D4] flex justify-between text-on-surface-variant font-label-mono-sm text-[10px]">
+<span>TOLERANCE: ±0.02σ</span>
+<span>CALIBRATED TO STANDARD 104</span>
+</div>
+</div>
+<!-- Bottom Footer Details -->
+<div class="flex items-center justify-between pt-3 border-t border-[#E8E2D4] font-label-mono-sm text-on-surface-variant">
+<span>REGISTRY: PRVO RESEARCH VAULT</span>
+<span class="text-on-surface font-bold">48H CYCLICAL AUDIT</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ================= SAMPLE REPORT BAND (Repositioned Offset Architectural Dossier Layout) ================= -->
+<section class="py-space-2xl" id="sample-report">
+<!-- Section Header -->
+<div class="flex flex-col md:flex-row md:items-baseline justify-between gap-4 border-b border-[#E8E2D4] pb-space-sm mb-space-xl">
+<div class="flex items-center gap-3">
+<span class="font-label-mono-lg text-primary tracking-widest">02</span>
+<span class="font-label-mono-lg text-on-surface uppercase tracking-wider">EVIDENCE IN PRACTICE // ARCHIVAL SPECIMEN</span>
+</div>
+<p class="font-label-mono-sm text-on-surface-variant uppercase tracking-wider">
+        COMPREHENSIVE RUNTIME ANALYSIS MONOGRAPH // VERIFIED OCT 2024
+      </p>
+</div>
+<!-- Dossier Card Frame -->
+<div class="bg-surface-container-lowest border border-[#E8E2D4] rounded-[6px] p-6 md:p-space-lg">
+<!-- Dossier Metadata Ribbon -->
+<div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#E8E2D4] pb-5">
+<div class="flex flex-wrap items-center gap-3">
+<span class="inline-flex items-center px-2.5 py-1 rounded-[6px] border border-[#E8E2D4] bg-surface-container-low font-label-mono-sm uppercase text-on-surface font-bold tracking-wider">
+            Sample report dossier
+          </span>
+<span class="font-label-mono-sm text-on-surface-variant">
+            SUBJECT: Automated Cold-Storage Logistics Telemetry (LogiTemp)
+          </span>
+</div>
+<span class="font-label-mono-sm text-on-surface-variant italic">
+          Illustrative specimen monograph, anonymized data.
+        </span>
+</div>
+<!-- Offset Architectural Split: Left Metric Console | Right Signal Breakdown -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 py-6 items-start">
+<!-- Left Metric Anchor: Radial Metric + Verdict + Confidence Cluster -->
+<div class="lg:col-span-4 bg-surface-container-low border border-[#E8E2D4] rounded-[6px] p-6 space-y-6">
+<div>
+<span class="font-label-mono-sm text-on-surface-variant uppercase block mb-1">AGGREGATE RATING</span>
+<div class="flex items-center gap-5">
+<!-- Radial Metric -->
+<div class="relative w-24 h-24 flex-shrink-0 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+<circle cx="50" cy="50" fill="none" r="40" stroke="#E8E2D4" stroke-width="8"></circle>
+<circle cx="50" cy="50" fill="none" r="40" stroke="#C93B17" stroke-dasharray="251.32" stroke-dashoffset="70.37" stroke-linecap="butt" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="font-data-metric text-[30px] leading-none text-on-surface">72</span>
+<span class="font-label-mono-sm text-[10px] text-on-surface-variant uppercase">/100</span>
+</div>
+</div>
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface block leading-tight">Upper Decile</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1 block">Clear empirical friction cleared for pilot investment.</span>
+</div>
+</div>
+</div>
+<!-- Verdict Badge Box -->
+<div class="pt-5 border-t border-[#E8E2D4]">
+<span class="font-label-mono-sm text-on-surface-variant uppercase block mb-2">VALIDATION VERDICT</span>
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] border border-[#2D6859] bg-[#2D6859]/10 text-[#2D6859] w-full">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-mono-lg font-bold text-body-sm">Promising: test further</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface mt-2.5 leading-normal">
+              Direct organic pain discovered in regulated cold-chain food safety segments. Core risk concentrated in hardware sales cycles.
+            </p>
+</div>
+<!-- Synthesis Confidence Telemetry -->
+<div class="pt-5 border-t border-[#E8E2D4]">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-mono-sm text-on-surface-variant uppercase">SYNTHESIS CONFIDENCE</span>
+<div class="flex items-center gap-1.5" title="Confidence: 3 of 4 telemetry nodes confirmed">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-[#E8E2D4]"></span>
+</div>
+</div>
+<span class="font-label-mono-lg text-on-surface font-bold block mb-1">Confidence: Medium</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Synthesized from 34 qualitative interviews, 4 competitor teardowns, and synthetic cold-chain cost simulations.
+            </p>
+</div>
+</div>
+<!-- Right Signal Breakdown Table & Criteria Decomposition -->
+<div class="lg:col-span-8 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3 pb-2 border-b border-[#E8E2D4]">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Criteria Signal Decomposition</h3>
+<span class="font-label-mono-sm text-on-surface-variant uppercase">EVALUATION STANDARD v2.4</span>
+</div>
+<!-- Tabular Grid -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-[#E8E2D4]">
+<th class="py-2.5 pr-4 font-label-mono-sm text-on-surface-variant uppercase">Vector</th>
+<th class="py-2.5 px-4 font-label-mono-sm text-on-surface-variant uppercase">Observation Source</th>
+<th class="py-2.5 px-4 font-label-mono-sm text-on-surface-variant uppercase">Empirical Signal</th>
+<th class="py-2.5 px-4 font-label-mono-sm text-on-surface-variant uppercase text-right">Verdict</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#E8E2D4] font-body-sm text-body-sm">
+<!-- Row 1: Problem Urgency -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3.5 pr-4">
+<span class="font-bold text-on-surface block">Problem Urgency</span>
+<span class="text-on-surface-variant font-label-mono-sm">Vector 01 // Criticality</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface">
+                      18 of 22 warehouse directors report acute fines ($12k/mo average) due to legacy manual logs.
+                    </td>
+<td class="py-3.5 px-4 font-label-mono-sm text-on-surface">
+                      P_URGENCY = 0.88
+                    </td>
+<td class="py-3.5 px-4 text-right">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] border border-[#2D6859] bg-[#2D6859]/10 text-[#2D6859] font-label-mono-sm font-bold uppercase whitespace-nowrap">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">check</span>
+                        Strong
+                      </span>
+</td>
+</tr>
+<!-- Row 2: Market Signal -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3.5 pr-4">
+<span class="font-bold text-on-surface block">Market Signal</span>
+<span class="text-on-surface-variant font-label-mono-sm">Vector 02 // Competitive Gap</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface">
+                      Incumbent ERP systems lack automated edge sensors; buyers rely on cobbled legacy hardware.
+                    </td>
+<td class="py-3.5 px-4 font-label-mono-sm text-on-surface">
+                      SIG_DELTA = +4.2
+                    </td>
+<td class="py-3.5 px-4 text-right">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] border border-[#2D6859] bg-[#2D6859]/10 text-[#2D6859] font-label-mono-sm font-bold uppercase whitespace-nowrap">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">check</span>
+                        Promising
+                      </span>
+</td>
+</tr>
+<!-- Row 3: Willingness to Pay -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3.5 pr-4">
+<span class="font-bold text-on-surface block">Willingness to Pay</span>
+<span class="text-on-surface-variant font-label-mono-sm">Vector 03 // Price Friction</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface">
+                      6 LOIs signed at $450/facility/month. Pushback on upfront hardware sensor provisioning costs.
+                    </td>
+<td class="py-3.5 px-4 font-label-mono-sm text-on-surface">
+                      WTP_MED = $450/mo
+                    </td>
+<td class="py-3.5 px-4 text-right">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] border border-[#754E00] bg-[#754E00]/10 text-[#754E00] font-label-mono-sm font-bold uppercase whitespace-nowrap">
+<span class="material-symbols-outlined text-[13px]">remove</span>
+                        Mixed
+                      </span>
+</td>
+</tr>
+<!-- Row 4: Go-to-Market Defensibility -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3.5 pr-4">
+<span class="font-bold text-on-surface block">Distribution Velocity</span>
+<span class="text-on-surface-variant font-label-mono-sm">Vector 04 // Sales Cycle</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface">
+                      Procurement cycles require 5 to 7 months and OSHA compliance vetting prior to procurement signoff.
+                    </td>
+<td class="py-3.5 px-4 font-label-mono-sm text-on-surface">
+                      CYCLE_LEN = 194d
+                    </td>
+<td class="py-3.5 px-4 text-right">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] border border-primary bg-primary/10 text-primary font-label-mono-sm font-bold uppercase whitespace-nowrap">
+<span class="material-symbols-outlined text-[13px]">close</span>
+                        Weak
+                      </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Bottom Lead Analyst Takeaway Box -->
+<div class="mt-6 p-4 border border-[#E8E2D4] bg-surface-container-low rounded-[6px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[22px]">assignment_turned_in</span>
+<p class="font-body-sm text-on-surface">
+<strong>Lead Analyst Verdict:</strong> Proceed to narrow MVP addressing sensor lease amortization. High buyer motivation offsets sales velocity friction.
+              </p>
+</div>
+<a class="font-label-mono-sm text-primary uppercase font-bold hover:underline whitespace-nowrap inline-flex items-center gap-1" href="#assessment">
+              Order Custom Run <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ================= VALUE PILLARS (Refactored: Staggered Horizontal Timeline Bar with Archival Docket Lines) ================= -->
+<section class="py-space-xl border-t border-[#E8E2D4]" id="methodology">
+<div class="mb-6 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-label-mono-lg text-primary tracking-widest">03</span>
+<span class="font-label-mono-lg text-on-surface uppercase tracking-wider">METHODOLOGY TIMELINE &amp; PROTOCOL</span>
+</div>
+<span class="font-label-mono-sm text-on-surface-variant uppercase">SEQUENTIAL VERIFICATION</span>
+</div>
+<!-- Staggered Timeline Bar Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-0 border border-[#E8E2D4] rounded-[6px] bg-surface-container-lowest divide-y md:divide-y-0 md:divide-x divide-[#E8E2D4]">
+<!-- Step 01 -->
+<div class="p-6 flex flex-col justify-between relative group hover:bg-surface-container-low transition-colors">
+<div>
+<!-- Archival Docket Line -->
+<div class="flex items-center justify-between border-b border-[#E8E2D4] pb-3 mb-4">
+<span class="font-label-mono-sm text-primary font-bold tracking-wider">PHASE 01 // DISCOVERY</span>
+<span class="font-label-mono-sm text-on-surface-variant">STAGE T+0D</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-2">Direct Inquiry</h4>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            We bypass pitch deck optimism. We interrogate actual target operators to extract real workflow friction, workarounds, and existing expenditure.
+          </p>
+</div>
+<div class="mt-6 pt-4 border-t border-[#E8E2D4] flex items-center justify-between font-label-mono-sm text-on-surface-variant">
+<span>SOURCE: 20+ BUYER AUDITS</span>
+<span class="text-secondary font-bold">100% UNFILTERED</span>
+</div>
+</div>
+<!-- Step 02 -->
+<div class="p-6 flex flex-col justify-between relative group hover:bg-surface-container-low transition-colors">
+<div>
+<!-- Archival Docket Line -->
+<div class="flex items-center justify-between border-b border-[#E8E2D4] pb-3 mb-4">
+<span class="font-label-mono-sm text-primary font-bold tracking-wider">PHASE 02 // METRICS</span>
+<span class="font-label-mono-sm text-on-surface-variant">STAGE T+24H</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-2">Market Pressure</h4>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Quantitative analysis of search volume velocity, incumbent review sentiment decay, and willingness-to-pay thresholds before code is committed.
+          </p>
+</div>
+<div class="mt-6 pt-4 border-t border-[#E8E2D4] flex items-center justify-between font-label-mono-sm text-on-surface-variant">
+<span>SOURCE: CROSS-INDEX TELEMETRY</span>
+<span class="text-secondary font-bold">EMPIRICAL DATA</span>
+</div>
+</div>
+<!-- Step 03 -->
+<div class="p-6 flex flex-col justify-between relative group hover:bg-surface-container-low transition-colors">
+<div>
+<!-- Archival Docket Line -->
+<div class="flex items-center justify-between border-b border-[#E8E2D4] pb-3 mb-4">
+<span class="font-label-mono-sm text-primary font-bold tracking-wider">PHASE 03 // VERDICT</span>
+<span class="font-label-mono-sm text-on-surface-variant">STAGE T+48H</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-2">The Unvarnished Monograph</h4>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            No cheerleading. A rigorous 14-page dossier with explicit confidence scores, unit economic warnings, and an objective go/no-go assessment.
+          </p>
+</div>
+<div class="mt-6 pt-4 border-t border-[#E8E2D4] flex items-center justify-between font-label-mono-sm text-on-surface-variant">
+<span>DELIVERABLE: 14-PAGE DOSSIER</span>
+<span class="text-primary font-bold">GO / NO-GO</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- ================= FOOTER ================= -->
+<footer class="w-full bg-surface-container-low border-t border-[#E8E2D4] mt-space-2xl">
+<div class="w-full max-w-7xl mx-auto px-margin py-space-xl flex flex-col md:flex-row justify-between items-center gap-space-md">
+<!-- Brand & Archival Copyright -->
+<div class="flex flex-col md:flex-row items-center gap-4 text-center md:text-left">
+<a class="font-headline-sm text-headline-sm font-bold text-on-surface lowercase" href="#">
+        prvo<span class="text-primary">.</span>
+</a>
+<span class="hidden md:inline text-[#E8E2D4]">|</span>
+<span class="font-label-mono-sm text-on-surface-variant">
+        © 2024 PRVO RESEARCH ARCHIVE // AN INDEPENDENT VENTURE VALIDATION MONOGRAPH
+      </span>
+</div>
+<!-- Footer Policy Links -->
+<div class="flex flex-wrap items-center justify-center gap-6">
+<a class="text-on-surface-variant font-label-mono-sm hover:text-on-surface uppercase tracking-wider transition-colors duration-150" href="#">Editorial Standards</a>
+<a class="text-on-surface-variant font-label-mono-sm hover:text-on-surface uppercase tracking-wider transition-colors duration-150" href="#">Disclosure Protocol</a>
+<a class="text-on-surface-variant font-label-mono-sm hover:text-on-surface uppercase tracking-wider transition-colors duration-150" href="#">Data Sources</a>
+<a class="text-on-surface-variant font-label-mono-sm hover:text-on-surface uppercase tracking-wider transition-colors duration-150" href="#">Terms of Access</a>
+<a class="text-on-surface-variant font-label-mono-sm hover:text-on-surface uppercase tracking-wider transition-colors duration-150" href="#">Privacy Policy</a>
+</div>
+</div>
+</footer>
+</body></html>

@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { resetPasswordSchema, type ResetPasswordInput } from '@prvo/shared';
 import { apiFetch } from '@/lib/api-client';
-import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Navbar } from '@/components/navbar';
@@ -96,9 +96,8 @@ function ResetPasswordForm() {
 
           <div className="space-y-1.5">
             <Label htmlFor="password">New Password</Label>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               placeholder="Minimum 10 characters"
               autoComplete="new-password"
               {...register('password')}

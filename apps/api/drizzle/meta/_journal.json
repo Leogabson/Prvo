@@ -15,6 +15,13 @@
       "when": 1791807566254,
       "tag": "0001_tense_quasimodo",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795965502525,
+      "tag": "0002_flashy_thundra",
+      "breakpoints": true
     }
   ]
 }

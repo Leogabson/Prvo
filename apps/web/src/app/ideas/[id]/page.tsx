@@ -11,8 +11,11 @@ import {
   BUSINESS_MODELS,
   IDEA_STAGES,
   INDUSTRIES,
+  PILLAR_DEFINITIONS,
+  type PillarKey,
   type Idea,
   type IdeaVersion,
+  type IdeaValidation,
 } from '@prvo/shared';
 import { useAuth, ProtectedRoute } from '@/lib/auth-context';
 import { apiFetch } from '@/lib/api-client';
@@ -26,6 +29,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/toast';
+import { VerdictReport } from '@/components/verdict-report';
 
 function IdeaDetailContent() {
   const params = useParams();
@@ -37,6 +41,12 @@ function IdeaDetailContent() {
   const [idea, setIdea] = React.useState<Idea | null>(null);
   const [currentVersion, setCurrentVersion] = React.useState<IdeaVersion | null>(null);
   const [versions, setVersions] = React.useState<IdeaVersion[]>([]);
+  const [validations, setValidations] = React.useState<IdeaValidation[]>([]);
+  const [selectedValidationId, setSelectedValidationId] = React.useState<string | null>(null);
+  const [focusPillars, setFocusPillars] = React.useState<PillarKey[]>([]);
+  const [validationNotes, setValidationNotes] = React.useState('');
+  const [showPillarPrefs, setShowPillarPrefs] = React.useState(false);
+  const [isValidating, setIsValidating] = React.useState(false);
   const [isEditing, setIsEditing] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(true);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false);
@@ -79,14 +89,23 @@ function IdeaDetailContent() {
   const loadData = React.useCallback(async () => {
     if (!id) return;
     try {
-      const [ideaData, versionsData] = await Promise.all([
+      const [ideaData, versionsData, validationsData] = await Promise.all([
         apiFetch<{ idea: Idea; currentVersion: IdeaVersion | null }>(`/ideas/${id}`),
         apiFetch<{ versions: IdeaVersion[] }>(`/ideas/${id}/versions`),
+        apiFetch<{ validations: IdeaValidation[] }>(`/ideas/${id}/validations`),
       ]);
 
       setIdea(ideaData.idea);
       setCurrentVersion(ideaData.currentVersion);
       setVersions(versionsData.versions);
+      setValidations(validationsData.validations);
+      if (validationsData.validations.length > 0) {
+        setSelectedValidationId((prev) =>
+          prev && validationsData.validations.some((v) => v.id === prev)
+            ? prev
+            : validationsData.validations[0]!.id,
+        );
+      }
 
       if (ideaData.currentVersion) {
         populateForm(ideaData.currentVersion, ideaData.idea);
@@ -97,6 +116,37 @@ function IdeaDetailContent() {
       setIsLoading(false);
     }
   }, [id, populateForm, toast]);
+
+  const toggleFocusPillar = (key: PillarKey) => {
+    setFocusPillars((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
+    );
+  };
+
+  const handleRunValidation = async () => {
+    if (!id) return;
+    setIsValidating(true);
+    try {
+      const payload: { focusPillars?: PillarKey[]; notes?: string } = {};
+      if (focusPillars.length > 0) payload.focusPillars = focusPillars;
+      if (validationNotes.trim().length > 0) payload.notes = validationNotes.trim();
+
+      const res = await apiFetch<{ validation: IdeaValidation }>(`/ideas/${id}/validations`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+
+      toast('Validation verdict generated', 'success');
+      setSelectedValidationId(res.validation.id);
+      setShowPillarPrefs(false);
+      await loadData();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Validation failed';
+      toast(msg, 'error');
+    } finally {
+      setIsValidating(false);
+    }
+  };
 
   React.useEffect(() => {
     loadData();
@@ -411,10 +461,142 @@ function IdeaDetailContent() {
             </div>
           </div>
 
-          {/* Validation Score Status */}
-          <div className="p-4 rounded-md border border-stone-border bg-paper flex items-center justify-between text-xs font-mono">
-            <span className="text-ink-muted">Evidence & Analysis Verdict:</span>
-            <span className="text-ink-muted font-semibold">No score yet</span>
+          {/* Validation Score & Verdict Section */}
+          <div className="space-y-4">
+            <div className="p-4 rounded-md border border-stone-border bg-paper flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <span className="text-xs font-mono uppercase text-ink-muted block">
+                  Evidence &amp; Analysis Verdict
+                </span>
+                <p className="text-xs text-ink-muted">
+                  {validations.length > 0
+                    ? `${validations.length} validation ${validations.length === 1 ? 'run' : 'runs'} recorded.`
+                    : 'No validation run yet. Generate a 6-pillar verdict from your idea brief.'}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowPillarPrefs((prev) => !prev)}
+                  disabled={isValidating}
+                  className="text-xs"
+                >
+                  {showPillarPrefs ? 'Hide Focus Pillars' : 'Pillar Focus'}
+                  {focusPillars.length > 0 ? ` (${focusPillars.length})` : ''}
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={handleRunValidation}
+                  disabled={isValidating}
+                  className="bg-vermilion hover:bg-vermilion/90 text-xs"
+                >
+                  {isValidating
+                    ? 'Synthesizing Verdict...'
+                    : validations.length > 0
+                    ? 'Re-run Validation'
+                    : 'Run Validation'}
+                </Button>
+              </div>
+            </div>
+
+            {showPillarPrefs && (
+              <div className="p-4 rounded-md border border-stone-border bg-stone/20 space-y-3">
+                <div className="space-y-1">
+                  <span className="font-mono text-xs uppercase text-ink font-semibold block">
+                    Pillar Focus Preferences (Optional)
+                  </span>
+                  <p className="text-xs text-ink-muted">
+                    Select pillars for deeper analytical scrutiny. All 6 pillars remain scored.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {PILLAR_DEFINITIONS.map((pillar) => {
+                    const selected = focusPillars.includes(pillar.key);
+                    return (
+                      <button
+                        key={pillar.key}
+                        type="button"
+                        onClick={() => toggleFocusPillar(pillar.key)}
+                        className={`px-2.5 py-1 rounded-md border text-xs font-mono transition-colors ${
+                          selected
+                            ? 'bg-ink text-paper border-ink'
+                            : 'bg-paper text-ink border-stone-border hover:border-ink/40'
+                        }`}
+                      >
+                        {pillar.label} ({pillar.weight}%)
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="space-y-1">
+                  <Label htmlFor="validation-notes" className="text-xs">
+                    Analyst Context Notes (optional)
+                  </Label>
+                  <Input
+                    id="validation-notes"
+                    value={validationNotes}
+                    onChange={(e) => setValidationNotes(e.target.value)}
+                    placeholder="e.g., Focusing on US mid-market healthcare compliance buyers"
+                    maxLength={500}
+                  />
+                </div>
+              </div>
+            )}
+
+            {isValidating && (
+              <div className="p-8 rounded-md border border-stone-border bg-paper text-center space-y-2">
+                <p className="font-serif text-base font-semibold text-ink">
+                  Synthesizing 6-pillar validation dossier...
+                </p>
+                <p className="text-xs font-mono text-ink-muted">
+                  Evaluating problem severity, market size, competition, demand signal, feasibility, and business model.
+                </p>
+              </div>
+            )}
+
+            {!isValidating && validations.length > 0 && (() => {
+              const activeValidation =
+                validations.find((v) => v.id === selectedValidationId) ?? validations[0]!;
+              const matchedVersion = versions.find(
+                (ver) => ver.id === activeValidation.ideaVersionId,
+              );
+              return (
+                <div className="space-y-3">
+                  {validations.length > 1 && (
+                    <div className="flex items-center justify-between text-xs font-mono">
+                      <span className="text-ink-muted">Viewing validation run:</span>
+                      <select
+                        aria-label="Select validation run"
+                        value={activeValidation.id}
+                        onChange={(e) => setSelectedValidationId(e.target.value)}
+                        className="rounded-md border border-stone-border bg-paper px-2.5 py-1 text-xs text-ink"
+                      >
+                        {validations.map((val, idx) => (
+                          <option key={val.id} value={val.id}>
+                            Run #{validations.length - idx} —{' '}
+                            {val.compositeScore !== null ? `${val.compositeScore}/100` : val.status} (
+                            {new Date(val.createdAt).toLocaleDateString()})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  <VerdictReport
+                    validation={activeValidation}
+                    {...(typeof (matchedVersion?.versionNumber ?? matchedVersion?.version_number) === 'number'
+                      ? { versionNumber: matchedVersion?.versionNumber ?? matchedVersion?.version_number }
+                      : {})}
+                  />
+                </div>
+              );
+            })()}
           </div>
 
           {/* Version History List */}

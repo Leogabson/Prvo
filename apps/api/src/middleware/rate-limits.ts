@@ -39,3 +39,9 @@ export const forgotPasswordRateLimiter = createCustomRateLimiter(
   5,
   'forgot-password'
 );
+
+export const validationRateLimiter = createCustomRateLimiter(
+  15 * 60 * 1000,
+  10,
+  'validation'
+);

@@ -344,3 +344,64 @@ Lists all historical immutable versions of an idea, ordered newest version first
   ]
 }
 ```
+
+---
+
+## 5. Validation & Verdict Endpoints
+
+All validation endpoints require `Authorization: Bearer <accessToken>` and enforce idea ownership (`404 Not Found` for other users' ideas).
+
+### `POST /ideas/:id/validations`
+Triggers a 6-pillar AI validation synthesis on the idea's current version via the configured `LLMService` (Google Gemini).
+- **Rate Limit:** 10 requests / 15 minutes per IP.
+- **Request Body (optional):**
+```json
+{
+  "focusPillars": ["demand_signal", "business_model"],
+  "notes": "Focus on US mid-market cold-chain buyers"
+}
+```
+- **Response:** `201 Created`
+```json
+{
+  "validation": {
+    "id": "uuid-v4",
+    "ideaId": "uuid-v4",
+    "ideaVersionId": "uuid-v4",
+    "status": "completed",
+    "modelUsed": "gemini-3.5-flash",
+    "compositeScore": 65,
+    "verdictTier": "moss",
+    "verdictLabel": "Promising Signal",
+    "confidence": "preliminary",
+    "report": {
+      "compositeScore": 65,
+      "verdictTier": "moss",
+      "verdictLabel": "Promising Signal",
+      "verdictSummary": "...",
+      "leadAnalystNote": "...",
+      "confidence": "preliminary",
+      "confidenceNote": "...",
+      "pillars": [],
+      "keyRisks": [],
+      "nextSteps": []
+    }
+  }
+}
+```
+- **Errors:**
+  - `400 Bad Request`: Invalid parameters or idea has no current version.
+  - `404 Not Found`: Idea does not exist or belongs to another user.
+  - `502 Bad Gateway`: LLM synthesis failed (records a `failed` validation row with `errorMessage`).
+
+---
+
+### `GET /ideas/:id/validations`
+Lists all validation runs for an idea, newest first.
+- **Response:** `200 OK` with `{ "validations": [...] }`.
+
+---
+
+### `GET /ideas/:id/validations/:validationId`
+Retrieves a single validation run and its full dossier report.
+- **Response:** `200 OK` with `{ "validation": { ... } }`.

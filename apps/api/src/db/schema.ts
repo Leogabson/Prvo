@@ -5,10 +5,12 @@ import {
   timestamp,
   uuid,
   integer,
+  jsonb,
   index,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
+import type { ValidationReport } from '@prvo/shared';
 
 /**
  * Smoke-test table verifying database connection and migration execution.
@@ -196,11 +198,56 @@ export const ideaVersions = pgTable(
   ]
 );
 
+/**
+ * Idea validations table storing AI-assisted & empirical validation verdicts
+ */
+export const ideaValidations = pgTable(
+  'idea_validations',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    ideaId: uuid('idea_id')
+      .notNull()
+      .references(() => ideas.id, { onDelete: 'cascade' }),
+    ideaVersionId: uuid('idea_version_id')
+      .notNull()
+      .references(() => ideaVersions.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    status: text('status', {
+      enum: ['pending', 'running', 'completed', 'failed'],
+    })
+      .default('pending')
+      .notNull(),
+    modelUsed: text('model_used').notNull(),
+    compositeScore: integer('composite_score'),
+    verdictTier: text('verdict_tier', {
+      enum: ['brick', 'ochre', 'moss', 'verdigris'],
+    }),
+    verdictLabel: text('verdict_label'),
+    confidence: text('confidence', {
+      enum: ['preliminary', 'low', 'medium', 'high'],
+    }),
+    report: jsonb('report').$type<ValidationReport | null>(),
+    errorMessage: text('error_message'),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idea_validations_idea_id_idx').on(table.ideaId),
+    index('idea_validations_version_id_idx').on(table.ideaVersionId),
+    index('idea_validations_user_id_idx').on(table.userId),
+    index('idea_validations_status_idx').on(table.status),
+  ]
+);
+
 // Drizzle relations
 export const usersRelations = relations(users, ({ many }) => ({
   refreshTokens: many(refreshTokens),
   passwordResetTokens: many(passwordResetTokens),
   ideas: many(ideas),
+  validations: many(ideaValidations),
 }));
 
 export const refreshTokensRelations = relations(refreshTokens, ({ one }) => ({
@@ -227,11 +274,28 @@ export const ideasRelations = relations(ideas, ({ one, many }) => ({
     references: [ideaVersions.id],
   }),
   versions: many(ideaVersions),
+  validations: many(ideaValidations),
 }));
 
-export const ideaVersionsRelations = relations(ideaVersions, ({ one }) => ({
+export const ideaVersionsRelations = relations(ideaVersions, ({ one, many }) => ({
   idea: one(ideas, {
     fields: [ideaVersions.ideaId],
     references: [ideas.id],
+  }),
+  validations: many(ideaValidations),
+}));
+
+export const ideaValidationsRelations = relations(ideaValidations, ({ one }) => ({
+  idea: one(ideas, {
+    fields: [ideaValidations.ideaId],
+    references: [ideas.id],
+  }),
+  ideaVersion: one(ideaVersions, {
+    fields: [ideaValidations.ideaVersionId],
+    references: [ideaVersions.id],
+  }),
+  user: one(users, {
+    fields: [ideaValidations.userId],
+    references: [users.id],
   }),
 }));

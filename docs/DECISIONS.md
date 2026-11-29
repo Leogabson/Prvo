@@ -139,4 +139,18 @@ This document records the architectural decisions, defaults, and assumptions mad
   - Runtime container runs as non-root user (`USER node`).
   - Added Docker `HEALTHCHECK` running `wget --no-verbose --tries=1 --spider http://localhost:4000/health || exit 1`.
 
+## 12. Gemini LLMService, 6-Pillar Scoring, and Verdict Report (Prompt 3)
+- **LLMService Abstraction & Gemini REST Client:**
+  - `LLMService` interface in `apps/api/src/services/llm.ts` decouples validation logic from provider transport.
+  - `GeminiLLMProvider` calls the official Google Gemini `generateContent` REST API using `fetch` and `x-goog-api-key` authentication, reading `GEMINI_MODEL` (`gemini-3.5-flash`) and `GEMINI_MODEL_FAST` (`gemini-3.1-flash-lite`) from validated environment config.
+  - `MockLLMProvider` provides deterministic structured output in development/test when `GEMINI_API_KEY` is unset; production strictly requires `GEMINI_API_KEY`.
+- **Six-Pillar Weighted Scoring & Deterministic Aggregation:**
+  - Canonical pillar definitions and weights live in `packages/shared/src/validation.ts` (`problem_severity`: 20%, `market_size`: 15%, `competition`: 15%, `demand_signal`: 25%, `feasibility`: 10%, `business_model`: 15%; total 100%).
+  - `ValidationService` validates LLM JSON via Zod and recomputes `compositeScore` and `verdictTier` (`brick` 0–39, `ochre` 40–59, `moss` 60–79, `verdigris` 80–100) deterministically on the server rather than trusting raw LLM arithmetic.
+- **Preliminary Confidence Labeling:**
+  - AI-only syntheses without live customer telemetry are explicitly labeled `preliminary` in both the API payload and the Verdict Report UI.
+- **Persistence & Enrichment:**
+  - `idea_validations` table stores status (`pending`, `running`, `completed`, `failed`), `model_used`, `composite_score`, `verdict_tier`, `verdict_label`, `confidence`, and full JSONB `report`.
+  - `GET /ideas` and `GET /ideas/:id` include `latestValidation` summaries for dashboard cards and detail headers.
+
 

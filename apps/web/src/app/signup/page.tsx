@@ -5,13 +5,26 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { registerSchema, type RegisterInput } from '@prvo/shared';
 import { useAuth } from '@/lib/auth-context';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Navbar } from '@/components/navbar';
 import { useToast } from '@/components/ui/toast';
+
+const signupFormSchema = registerSchema
+  .extend({
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
+
+type SignupFormInput = z.infer<typeof signupFormSchema>;
 
 export default function SignupPage() {
   const router = useRouter();
@@ -23,8 +36,8 @@ export default function SignupPage() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterInput>({
-    resolver: zodResolver(registerSchema),
+  } = useForm<SignupFormInput>({
+    resolver: zodResolver(signupFormSchema),
   });
 
   React.useEffect(() => {
@@ -33,10 +46,15 @@ export default function SignupPage() {
     }
   }, [user, router]);
 
-  const onSubmit = async (data: RegisterInput) => {
+  const onSubmit = async (data: SignupFormInput) => {
     setServerError(null);
     try {
-      await registerAuth(data);
+      const payload: RegisterInput = {
+        email: data.email,
+        password: data.password,
+        ...(data.name ? { name: data.name } : {}),
+      };
+      await registerAuth(payload);
       toast('Welcome to Prvo! Your account has been created.', 'success');
       router.push('/dashboard');
     } catch (err: unknown) {
@@ -89,9 +107,8 @@ export default function SignupPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="password">Password</Label>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
                 placeholder="Minimum 10 characters"
                 autoComplete="new-password"
                 {...register('password')}
@@ -100,6 +117,19 @@ export default function SignupPage() {
                 <p className="text-xs text-vermilion">{errors.password.message}</p>
               ) : (
                 <p className="text-xs text-ink-muted">Must be at least 10 characters long.</p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="confirmPassword">Confirm Password</Label>
+              <PasswordInput
+                id="confirmPassword"
+                placeholder="Re-enter your password"
+                autoComplete="new-password"
+                {...register('confirmPassword')}
+              />
+              {errors.confirmPassword && (
+                <p className="text-xs text-vermilion">{errors.confirmPassword.message}</p>
               )}
             </div>
 

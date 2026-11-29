@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { IdeaValidationSummary } from './validation.js';
 
 export const BUSINESS_MODELS = [
   'subscription',
@@ -155,4 +156,5 @@ export interface Idea {
   current_version?: IdeaVersion | null;
   currentVersion?: IdeaVersion | null;
   versions?: IdeaVersion[];
+  latestValidation?: IdeaValidationSummary | null;
 }

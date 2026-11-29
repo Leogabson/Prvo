@@ -8,6 +8,7 @@ import { Navbar } from '@/components/navbar';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { VerdictBadge } from '@/components/ui/verdict-badge';
 import { ConfirmDialog } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/toast';
 import type { Idea } from '@prvo/shared';
@@ -191,10 +192,24 @@ export function DashboardContent() {
                   </CardHeader>
 
                   <CardContent className="p-5 pt-0 space-y-4">
-                    {/* Plain honest score label */}
+                    {/* Honest validation score or empty label */}
                     <div className="pt-3 border-t border-stone-border/60 flex items-center justify-between text-xs font-mono">
                       <span className="text-ink-muted">Validation score:</span>
-                      <span className="text-ink-muted">No score yet</span>
+                      {idea.latestValidation &&
+                      idea.latestValidation.status === 'completed' &&
+                      idea.latestValidation.compositeScore !== null ? (
+                        <VerdictBadge
+                          score={idea.latestValidation.compositeScore}
+                          {...(idea.latestValidation.verdictTier
+                            ? { tier: idea.latestValidation.verdictTier }
+                            : {})}
+                          {...(idea.latestValidation.verdictLabel
+                            ? { label: idea.latestValidation.verdictLabel }
+                            : {})}
+                        />
+                      ) : (
+                        <span className="text-ink-muted">No score yet</span>
+                      )}
                     </div>
 
                     <div className="flex items-center justify-end gap-2 pt-1">

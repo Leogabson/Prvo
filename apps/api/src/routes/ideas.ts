@@ -1,10 +1,11 @@
 import { Router, type Response } from 'express';
 import { eq, and, isNull, desc, inArray } from 'drizzle-orm';
 import { db } from '../db/index.js';
-import { ideas, ideaVersions, users } from '../db/schema.js';
+import { ideas, ideaVersions, ideaValidations, users } from '../db/schema.js';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
-import { createIdeaSchema, updateIdeaSchema } from '@prvo/shared';
+import { createIdeaSchema, updateIdeaSchema, type IdeaValidationSummary } from '@prvo/shared';
 import { getUserUsage } from './me.js';
+import { validationsRouter } from './validations.js';
 
 export const ideasRouter = Router();
 
@@ -35,6 +36,52 @@ async function fetchIdeaWithVersion(ideaId: string, userId: string) {
   }
 
   return { idea, currentVersion };
+}
+
+/**
+ * Helper to fetch the latest completed validation summary for a list of idea IDs
+ */
+async function fetchLatestValidationsMap(
+  ideaIds: string[],
+): Promise<Map<string, IdeaValidationSummary>> {
+  const map = new Map<string, IdeaValidationSummary>();
+  if (ideaIds.length === 0) return map;
+
+  const rows = await db
+    .select({
+      id: ideaValidations.id,
+      ideaId: ideaValidations.ideaId,
+      status: ideaValidations.status,
+      compositeScore: ideaValidations.compositeScore,
+      verdictTier: ideaValidations.verdictTier,
+      verdictLabel: ideaValidations.verdictLabel,
+      confidence: ideaValidations.confidence,
+      completedAt: ideaValidations.completedAt,
+    })
+    .from(ideaValidations)
+    .where(
+      and(
+        inArray(ideaValidations.ideaId, ideaIds),
+        eq(ideaValidations.status, 'completed'),
+      ),
+    )
+    .orderBy(desc(ideaValidations.createdAt));
+
+  for (const row of rows) {
+    if (!map.has(row.ideaId)) {
+      map.set(row.ideaId, {
+        id: row.id,
+        status: row.status,
+        compositeScore: row.compositeScore,
+        verdictTier: row.verdictTier,
+        verdictLabel: row.verdictLabel,
+        confidence: row.confidence,
+        completedAt: row.completedAt ? row.completedAt.toISOString() : null,
+      });
+    }
+  }
+
+  return map;
 }
 
 /**
@@ -156,9 +203,12 @@ ideasRouter.get('/', async (req: AuthenticatedRequest, res: Response) => {
     }
   }
 
+  const latestValidationsMap = await fetchLatestValidationsMap(userIdeas.map((i) => i.id));
+
   const results = userIdeas.map((idea) => ({
     ...idea,
     currentVersion: idea.currentVersionId ? versionsMap.get(idea.currentVersionId) || null : null,
+    latestValidation: latestValidationsMap.get(idea.id) || null,
   }));
 
   res.status(200).json({
@@ -191,7 +241,12 @@ ideasRouter.get('/:id', async (req: AuthenticatedRequest, res: Response) => {
     return;
   }
 
-  res.status(200).json(result);
+  const latestMap = await fetchLatestValidationsMap([ideaId]);
+
+  res.status(200).json({
+    ...result,
+    latestValidation: latestMap.get(ideaId) || null,
+  });
 });
 
 /**
@@ -418,3 +473,6 @@ ideasRouter.get('/:id/versions', async (req: AuthenticatedRequest, res: Response
     versions,
   });
 });
+
+// Nested validation routes
+ideasRouter.use('/:id/validations', validationsRouter);

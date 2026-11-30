@@ -1,12 +1,13 @@
 import { Router, type Response } from 'express';
-import { eq, and, isNull, desc } from 'drizzle-orm';
-import { triggerValidationSchema } from '@prvo/shared';
+import { eq, and, isNull, desc, inArray } from 'drizzle-orm';
+import { triggerValidationSchema, type SurveySignalSummary } from '@prvo/shared';
 import { db } from '../db/index.js';
-import { ideas, ideaVersions, ideaValidations } from '../db/schema.js';
+import { ideas, ideaVersions, ideaValidations, surveys, surveyResponses } from '../db/schema.js';
 import { type AuthenticatedRequest } from '../middleware/auth.js';
 import { validationRateLimiter } from '../middleware/rate-limits.js';
 import { createLLMService, LLMServiceError } from '../services/llm.js';
 import { ValidationService } from '../services/validation.js';
+import { computeSurveySignalSummary } from '../services/surveys.js';
 import { logger } from '../logger.js';
 
 export const validationsRouter = Router({ mergeParams: true });
@@ -93,9 +94,29 @@ validationsRouter.post(
       .returning();
 
     try {
+      // Gather any real customer survey signal for this idea
+      let surveySignal: SurveySignalSummary | null = null;
+      const ideaSurveys = await db
+        .select()
+        .from(surveys)
+        .where(eq(surveys.ideaId, ideaId))
+        .orderBy(desc(surveys.createdAt));
+
+      if (ideaSurveys.length > 0) {
+        const latestSurvey = ideaSurveys[0]!;
+        const responses = await db
+          .select()
+          .from(surveyResponses)
+          .where(inArray(surveyResponses.surveyId, ideaSurveys.map((s) => s.id)));
+        if (responses.length > 0) {
+          surveySignal = computeSurveySignalSummary(latestSurvey.questions, responses);
+        }
+      }
+
       const { report, modelUsed } = await validationService.validateIdeaVersion(
         owned.currentVersion,
         parseResult.data,
+        surveySignal,
       );
 
       const [completedRun] = await db

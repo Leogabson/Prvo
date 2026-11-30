@@ -1,0 +1,209 @@
+'use client';
+
+import * as React from 'react';
+import Link from 'next/link';
+import { Check, Copy, ExternalLink, MessageSquarePlus } from 'lucide-react';
+import type { Survey } from '@prvo/shared';
+import { apiFetch } from '@/lib/api-client';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from '@/components/ui/toast';
+
+export interface IdeaSurveyPanelProps {
+  ideaId: string;
+  surveys: Survey[];
+  onSurveyUpdated: () => Promise<void>;
+}
+
+export function IdeaSurveyPanel({
+  ideaId,
+  surveys,
+  onSurveyUpdated,
+}: IdeaSurveyPanelProps) {
+  const { toast } = useToast();
+  const [isCreating, setIsCreating] = React.useState(false);
+  const [isToggling, setIsToggling] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const [origin, setOrigin] = React.useState('');
+
+  React.useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  const activeSurvey = surveys[0] ?? null;
+
+  const handleCreateSurvey = async () => {
+    setIsCreating(true);
+    try {
+      await apiFetch(`/ideas/${ideaId}/surveys`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
+      toast('Validation survey created — share the link to collect customer signal.', 'success');
+      await onSurveyUpdated();
+    } catch (err: unknown) {
+      toast(err instanceof Error ? err.message : 'Failed to create survey', 'error');
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  const handleToggleStatus = async () => {
+    if (!activeSurvey) return;
+    setIsToggling(true);
+    const nextStatus = activeSurvey.status === 'active' ? 'closed' : 'active';
+    try {
+      await apiFetch(`/ideas/${ideaId}/surveys/${activeSurvey.id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      toast(`Survey ${nextStatus === 'active' ? 'reopened' : 'closed'}.`, 'success');
+      await onSurveyUpdated();
+    } catch (err: unknown) {
+      toast(err instanceof Error ? err.message : 'Failed to update survey', 'error');
+    } finally {
+      setIsToggling(false);
+    }
+  };
+
+  const handleCopyLink = async (slug: string) => {
+    const url = `${window.location.origin}/s/${slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      toast('Survey link copied to clipboard', 'success');
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast(`Share link: ${url}`, 'info');
+    }
+  };
+
+  if (!activeSurvey) {
+    return (
+      <div className="p-4 rounded-md border border-stone-border bg-paper flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <span className="text-xs font-mono uppercase text-ink-muted block">
+            Customer Signal Survey
+          </span>
+          <p className="text-xs text-ink-muted">
+            Collect real buyer pain &amp; willingness-to-pay responses to upgrade your verdict confidence.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleCreateSurvey}
+          disabled={isCreating}
+          className="text-xs gap-1.5 shrink-0"
+        >
+          <MessageSquarePlus className="h-3.5 w-3.5" />
+          {isCreating ? 'Creating...' : 'Create Validation Survey'}
+        </Button>
+      </div>
+    );
+  }
+
+  const summary = activeSurvey.signalSummary;
+  const sharePath = `/s/${activeSurvey.slug}`;
+
+  return (
+    <Card className="border-stone-border bg-paper">
+      <CardHeader className="pb-3 border-b border-stone-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-mono uppercase text-ink-muted">
+              Customer Signal Survey
+            </span>
+            <Badge
+              variant={activeSurvey.status === 'active' ? 'primary' : 'outline'}
+              className="capitalize text-[10px] py-0 px-1.5"
+            >
+              {activeSurvey.status}
+            </Badge>
+          </div>
+          <CardTitle className="font-serif text-base font-bold text-ink">
+            {activeSurvey.title}
+          </CardTitle>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => handleCopyLink(activeSurvey.slug)}
+            className="text-xs gap-1.5"
+          >
+            {copied ? <Check className="h-3.5 w-3.5 text-verdigris" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? 'Copied' : 'Copy Link'}
+          </Button>
+          <Link href={sharePath} target="_blank" rel="noopener noreferrer">
+            <Button type="button" variant="outline" size="sm" className="text-xs gap-1.5">
+              Open
+              <ExternalLink className="h-3 w-3" />
+            </Button>
+          </Link>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleToggleStatus}
+            disabled={isToggling}
+            className="text-xs text-ink-muted hover:text-ink"
+          >
+            {activeSurvey.status === 'active' ? 'Close' : 'Reopen'}
+          </Button>
+        </div>
+      </CardHeader>
+
+      <CardContent className="p-4 space-y-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div className="p-3 rounded border border-stone-border bg-stone/20">
+            <div className="font-mono text-[10px] uppercase text-ink-muted">Responses</div>
+            <div className="font-mono text-lg font-bold text-ink mt-0.5">
+              {summary?.responseCount ?? 0}
+            </div>
+          </div>
+          <div className="p-3 rounded border border-stone-border bg-stone/20">
+            <div className="font-mono text-[10px] uppercase text-ink-muted">Avg Pain (1–5)</div>
+            <div className="font-mono text-lg font-bold text-ink mt-0.5">
+              {summary?.avgPainRating !== null && summary?.avgPainRating !== undefined
+                ? summary.avgPainRating
+                : '—'}
+            </div>
+          </div>
+          <div className="p-3 rounded border border-stone-border bg-stone/20">
+            <div className="font-mono text-[10px] uppercase text-ink-muted">Willing to Pay</div>
+            <div className="font-mono text-lg font-bold text-ink mt-0.5">
+              {summary?.willingToPayRate !== null && summary?.willingToPayRate !== undefined
+                ? `${summary.willingToPayRate}%`
+                : '—'}
+            </div>
+          </div>
+          <div className="p-3 rounded border border-stone-border bg-stone/20">
+            <div className="font-mono text-[10px] uppercase text-ink-muted">LOI Opt-ins</div>
+            <div className="font-mono text-lg font-bold text-ink mt-0.5">
+              {summary?.loiCount ?? 0}
+            </div>
+          </div>
+        </div>
+
+        <p className="text-[11px] font-mono text-ink-muted break-all">
+          Public URL:{' '}
+          <Link
+            href={sharePath}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-verdigris hover:underline"
+          >
+            {origin ? `${origin}${sharePath}` : sharePath}
+          </Link>
+          {(summary?.responseCount ?? 0) > 0 &&
+            ' · Re-run Validation below to incorporate these responses into your score.'}
+        </p>
+      </CardContent>
+    </Card>
+  );
+}

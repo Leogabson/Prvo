@@ -12,6 +12,7 @@ import { healthRouter } from './routes/health.js';
 import { authRouter } from './routes/auth.js';
 import { meRouter } from './routes/me.js';
 import { ideasRouter } from './routes/ideas.js';
+import { publicSurveysRouter } from './routes/surveys.js';
 import { NotFoundError } from '@prvo/shared';
 
 export function createApp(): Express {
@@ -91,6 +92,7 @@ export function createApp(): Express {
   app.use('/auth', authRouter);
   app.use('/me', meRouter);
   app.use('/ideas', ideasRouter);
+  app.use('/public/surveys', publicSurveysRouter);
 
   // 404 handler
   app.use((req, _res, next) => {

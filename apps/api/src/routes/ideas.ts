@@ -6,6 +6,7 @@ import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
 import { createIdeaSchema, updateIdeaSchema, type IdeaValidationSummary } from '@prvo/shared';
 import { getUserUsage } from './me.js';
 import { validationsRouter } from './validations.js';
+import { ideaSurveysRouter } from './surveys.js';
 
 export const ideasRouter = Router();
 
@@ -474,5 +475,6 @@ ideasRouter.get('/:id/versions', async (req: AuthenticatedRequest, res: Response
   });
 });
 
-// Nested validation routes
+// Nested validation & survey routes
 ideasRouter.use('/:id/validations', validationsRouter);
+ideasRouter.use('/:id/surveys', ideaSurveysRouter);

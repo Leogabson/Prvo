@@ -5,3 +5,4 @@ export * from './errors.js';
 export * from './auth.js';
 export * from './ideas.js';
 export * from './validation.js';
+export * from './surveys.js';

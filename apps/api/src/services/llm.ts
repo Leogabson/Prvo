@@ -94,7 +94,31 @@ export class GeminiLLMProvider implements LLMService {
   }
 
   async generateText(options: LLMGenerateOptions): Promise<{ text: string; model: string }> {
-    const model = options.model || this.defaultModel;
+    const requestedModel = options.model || this.defaultModel;
+    try {
+      return await this.callGenerateContent(requestedModel, options);
+    } catch (err) {
+      const isTransientDemandError =
+        err instanceof LLMServiceError &&
+        (err.message.includes('high demand') ||
+          err.message.includes('503') ||
+          err.message.includes('UNAVAILABLE'));
+
+      if (isTransientDemandError && requestedModel !== this.fastModel) {
+        logger.warn(
+          { requestedModel, fallbackModel: this.fastModel },
+          'Primary Gemini model experiencing high demand; retrying with fast model',
+        );
+        return await this.callGenerateContent(this.fastModel, options);
+      }
+      throw err;
+    }
+  }
+
+  private async callGenerateContent(
+    model: string,
+    options: LLMGenerateOptions,
+  ): Promise<{ text: string; model: string }> {
     const url = `${this.baseUrl}/models/${encodeURIComponent(model)}:generateContent`;
 
     const body = {

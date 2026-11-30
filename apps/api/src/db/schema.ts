@@ -5,12 +5,13 @@ import {
   timestamp,
   uuid,
   integer,
+  boolean,
   jsonb,
   index,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
-import type { ValidationReport } from '@prvo/shared';
+import type { ValidationReport, SurveyQuestion } from '@prvo/shared';
 
 /**
  * Smoke-test table verifying database connection and migration execution.
@@ -242,6 +243,56 @@ export const ideaValidations = pgTable(
   ]
 );
 
+/**
+ * Public validation surveys for collecting real customer signal
+ */
+export const surveys = pgTable(
+  'surveys',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    ideaId: uuid('idea_id')
+      .notNull()
+      .references(() => ideas.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    slug: text('slug').notNull().unique(),
+    title: text('title').notNull(),
+    description: text('description'),
+    status: text('status', { enum: ['active', 'closed'] })
+      .default('active')
+      .notNull(),
+    questions: jsonb('questions').$type<SurveyQuestion[]>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('surveys_idea_id_idx').on(table.ideaId),
+    index('surveys_user_id_idx').on(table.userId),
+    uniqueIndex('surveys_slug_idx').on(table.slug),
+  ]
+);
+
+/**
+ * Individual respondent submissions for public surveys
+ */
+export const surveyResponses = pgTable(
+  'survey_responses',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    surveyId: uuid('survey_id')
+      .notNull()
+      .references(() => surveys.id, { onDelete: 'cascade' }),
+    answers: jsonb('answers').$type<Record<string, string | number>>().notNull(),
+    respondentEmail: text('respondent_email'),
+    loiOptIn: boolean('loi_opt_in').default(false).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('survey_responses_survey_id_idx').on(table.surveyId),
+  ]
+);
+
 // Drizzle relations
 export const usersRelations = relations(users, ({ many }) => ({
   refreshTokens: many(refreshTokens),
@@ -275,6 +326,7 @@ export const ideasRelations = relations(ideas, ({ one, many }) => ({
   }),
   versions: many(ideaVersions),
   validations: many(ideaValidations),
+  surveys: many(surveys),
 }));
 
 export const ideaVersionsRelations = relations(ideaVersions, ({ one, many }) => ({
@@ -297,5 +349,24 @@ export const ideaValidationsRelations = relations(ideaValidations, ({ one }) => 
   user: one(users, {
     fields: [ideaValidations.userId],
     references: [users.id],
+  }),
+}));
+
+export const surveysRelations = relations(surveys, ({ one, many }) => ({
+  idea: one(ideas, {
+    fields: [surveys.ideaId],
+    references: [ideas.id],
+  }),
+  user: one(users, {
+    fields: [surveys.userId],
+    references: [users.id],
+  }),
+  responses: many(surveyResponses),
+}));
+
+export const surveyResponsesRelations = relations(surveyResponses, ({ one }) => ({
+  survey: one(surveys, {
+    fields: [surveyResponses.surveyId],
+    references: [surveys.id],
   }),
 }));

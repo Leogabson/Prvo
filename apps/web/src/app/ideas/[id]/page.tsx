@@ -16,6 +16,7 @@ import {
   type Idea,
   type IdeaVersion,
   type IdeaValidation,
+  type Survey,
 } from '@prvo/shared';
 import { useAuth, ProtectedRoute } from '@/lib/auth-context';
 import { apiFetch } from '@/lib/api-client';
@@ -30,6 +31,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/toast';
 import { VerdictReport } from '@/components/verdict-report';
+import { IdeaSurveyPanel } from '@/components/idea-survey-panel';
 
 function IdeaDetailContent() {
   const params = useParams();
@@ -42,6 +44,7 @@ function IdeaDetailContent() {
   const [currentVersion, setCurrentVersion] = React.useState<IdeaVersion | null>(null);
   const [versions, setVersions] = React.useState<IdeaVersion[]>([]);
   const [validations, setValidations] = React.useState<IdeaValidation[]>([]);
+  const [surveys, setSurveys] = React.useState<Survey[]>([]);
   const [selectedValidationId, setSelectedValidationId] = React.useState<string | null>(null);
   const [focusPillars, setFocusPillars] = React.useState<PillarKey[]>([]);
   const [validationNotes, setValidationNotes] = React.useState('');
@@ -89,16 +92,18 @@ function IdeaDetailContent() {
   const loadData = React.useCallback(async () => {
     if (!id) return;
     try {
-      const [ideaData, versionsData, validationsData] = await Promise.all([
+      const [ideaData, versionsData, validationsData, surveysData] = await Promise.all([
         apiFetch<{ idea: Idea; currentVersion: IdeaVersion | null }>(`/ideas/${id}`),
         apiFetch<{ versions: IdeaVersion[] }>(`/ideas/${id}/versions`),
         apiFetch<{ validations: IdeaValidation[] }>(`/ideas/${id}/validations`),
+        apiFetch<{ surveys: Survey[] }>(`/ideas/${id}/surveys`),
       ]);
 
       setIdea(ideaData.idea);
       setCurrentVersion(ideaData.currentVersion);
       setVersions(versionsData.versions);
       setValidations(validationsData.validations);
+      setSurveys(surveysData.surveys);
       if (validationsData.validations.length > 0) {
         setSelectedValidationId((prev) =>
           prev && validationsData.validations.some((v) => v.id === prev)
@@ -139,17 +144,25 @@ function IdeaDetailContent() {
       toast('Validation verdict generated', 'success');
       setSelectedValidationId(res.validation.id);
       setShowPillarPrefs(false);
-      await loadData();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Validation failed';
       toast(msg, 'error');
     } finally {
+      await loadData();
       setIsValidating(false);
     }
   };
 
   React.useEffect(() => {
     loadData();
+  }, [loadData]);
+
+  React.useEffect(() => {
+    const handleFocus = () => {
+      loadData();
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
   }, [loadData]);
 
   React.useEffect(() => {
@@ -460,6 +473,13 @@ function IdeaDetailContent() {
               <div className="text-ink font-medium">{currentVersion.region}</div>
             </div>
           </div>
+
+          {/* Customer Signal Survey Panel */}
+          <IdeaSurveyPanel
+            ideaId={id}
+            surveys={surveys}
+            onSurveyUpdated={loadData}
+          />
 
           {/* Validation Score & Verdict Section */}
           <div className="space-y-4">

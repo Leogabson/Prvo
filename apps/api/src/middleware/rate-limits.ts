@@ -45,3 +45,9 @@ export const validationRateLimiter = createCustomRateLimiter(
   10,
   'validation'
 );
+
+export const publicSurveyRateLimiter = createCustomRateLimiter(
+  15 * 60 * 1000,
+  20,
+  'survey submission'
+);

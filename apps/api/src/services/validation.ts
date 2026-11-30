@@ -10,6 +10,7 @@ import {
   type ValidationReport,
   type TriggerValidationInput,
   type EvidenceSource,
+  type SurveySignalSummary,
 } from '@prvo/shared';
 import { createLLMService, type LLMService } from './llm.js';
 import { createSearchService, type SearchService } from './search.js';
@@ -76,6 +77,7 @@ function buildUserPrompt(
   version: IdeaVersionInput,
   options?: TriggerValidationInput,
   evidenceSources: EvidenceSource[] = [],
+  surveySignal?: SurveySignalSummary | null,
 ): string {
   const industryLabel =
     version.industry === 'other' && version.industryOther
@@ -101,6 +103,17 @@ function buildUserPrompt(
           .join('\n')}`
       : '';
 
+  const surveySection =
+    surveySignal && surveySignal.responseCount > 0
+      ? `\n\nReal Customer Survey Signal (${surveySignal.responseCount} respondent(s) from Prvo public validation survey — factor this directly into the "demand_signal" pillar and set "confidence" to "${
+          surveySignal.responseCount >= 20 || surveySignal.loiCount >= 5
+            ? 'high'
+            : surveySignal.responseCount >= 5
+            ? 'medium'
+            : 'low'
+        }"):\n- Total responses: ${surveySignal.responseCount}\n- Early-access / LOI opt-ins: ${surveySignal.loiCount}\n- Average pain rating (1-5): ${surveySignal.avgPainRating ?? 'N/A'}\n- Immediate willingness to pay rate: ${surveySignal.willingToPayRate !== null ? `${surveySignal.willingToPayRate}%` : 'N/A'}`
+      : '';
+
   return `Evaluate the following startup idea (Version ${version.versionNumber}):
 
 Title: ${version.title}
@@ -116,7 +129,7 @@ Target Customer:
 ${version.targetCustomer}
 
 Proposed Solution:
-${version.solution}${focusSection}${notesSection}${evidenceSection}
+${version.solution}${focusSection}${notesSection}${evidenceSection}${surveySection}
 
 Return a JSON object with:
 {
@@ -185,13 +198,14 @@ export class ValidationService {
   async validateIdeaVersion(
     version: IdeaVersionInput,
     options?: TriggerValidationInput,
+    surveySignal?: SurveySignalSummary | null,
   ): Promise<{ report: ValidationReport; modelUsed: string }> {
     const evidenceSources = await this.gatherMarketEvidence(version);
 
     const { data, model } = await this.llm.generateJSON(
       {
         systemPrompt: SYSTEM_PROMPT,
-        userPrompt: buildUserPrompt(version, options, evidenceSources),
+        userPrompt: buildUserPrompt(version, options, evidenceSources, surveySignal),
         temperature: 0.25,
       },
       llmValidationOutputSchema,

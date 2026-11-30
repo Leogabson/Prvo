@@ -405,3 +405,30 @@ Lists all validation runs for an idea, newest first.
 ### `GET /ideas/:id/validations/:validationId`
 Retrieves a single validation run and its full dossier report.
 - **Response:** `200 OK` with `{ "validation": { ... } }`.
+
+---
+
+## 6. Validation Survey Endpoints
+
+### `POST /ideas/:id/surveys`
+Creates a public validation survey for an idea (auto-generating 4 default questions from the current version if none are provided). Requires `Authorization: Bearer <accessToken>`.
+- **Response:** `201 Created` with `{ "survey": { ... } }`.
+
+### `GET /ideas/:id/surveys`
+Lists surveys for an idea with aggregated `signalSummary` (`responseCount`, `loiCount`, `avgPainRating`, `willingToPayRate`). Requires `Authorization: Bearer <accessToken>`.
+- **Response:** `200 OK` with `{ "surveys": [...] }`.
+
+### `PATCH /ideas/:id/surveys/:surveyId/status`
+Toggles a survey between `active` and `closed`. Requires `Authorization: Bearer <accessToken>`.
+- **Request Body:** `{ "status": "active" | "closed" }`
+- **Response:** `200 OK` with `{ "survey": { ... } }`.
+
+### `GET /public/surveys/:slug`
+Public endpoint returning survey title, description, status, and questions (no user PII).
+- **Response:** `200 OK` with `{ "survey": { ... } }`.
+
+### `POST /public/surveys/:slug/responses`
+Public endpoint for submitting survey responses.
+- **Rate Limit:** 20 requests / 15 minutes per IP.
+- **Request Body:** `{ "answers": { ... }, "respondentEmail": "...", "loiOptIn": true }`
+- **Response:** `201 Created` with `{ "message": "Thank you — your feedback has been recorded." }`.

@@ -62,6 +62,20 @@ export function computeSurveySignalSummary(
   let painCount = 0;
   let wtpPositive = 0;
   let wtpAnswered = 0;
+  const recentFeedback: string[] = [];
+
+  const textQuestionIds = new Set(
+    questions.filter((q) => q.type === 'text' || q.id === 'q_feedback').map((q) => q.id),
+  );
+
+  for (const r of responses) {
+    for (const qId of textQuestionIds) {
+      const val = r.answers[qId];
+      if (typeof val === 'string' && val.trim().length > 0) {
+        recentFeedback.push(val.trim().slice(0, 300));
+      }
+    }
+  }
 
   const questionBreakdowns = questions.map((q) => {
     const counts: Record<string, number> = {};
@@ -110,6 +124,7 @@ export function computeSurveySignalSummary(
     loiCount,
     avgPainRating,
     willingToPayRate,
+    recentFeedback: recentFeedback.slice(-10).reverse(),
     questionBreakdowns,
   };
 }

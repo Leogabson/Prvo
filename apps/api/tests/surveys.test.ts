@@ -45,6 +45,7 @@ describe('Survey Service & Real Customer Signal Aggregation', () => {
           q_frequency: 'Daily',
           q_severity: 5,
           q_wtp: 'Yes, I would pay now',
+          q_feedback: 'Maintenance requests get lost in WhatsApp chats.',
         },
         loiOptIn: true,
       },
@@ -62,6 +63,9 @@ describe('Survey Service & Real Customer Signal Aggregation', () => {
     expect(summary.loiCount).toBe(1);
     expect(summary.avgPainRating).toBe(4);
     expect(summary.willingToPayRate).toBe(50);
+    expect(summary.recentFeedback).toEqual([
+      'Maintenance requests get lost in WhatsApp chats.',
+    ]);
   });
 
   it('ValidationService injects real customer survey signal into LLM prompt', async () => {
@@ -87,6 +91,7 @@ describe('Survey Service & Real Customer Signal Aggregation', () => {
         loiCount: 4,
         avgPainRating: 4.5,
         willingToPayRate: 75,
+        recentFeedback: ['Slow ticket turnaround'],
         questionBreakdowns: [],
       },
     );
@@ -96,5 +101,6 @@ describe('Survey Service & Real Customer Signal Aggregation', () => {
     expect(promptArg).toContain('Real Customer Survey Signal (12 respondent(s)');
     expect(promptArg).toContain('Early-access / LOI opt-ins: 4');
     expect(promptArg).toContain('Immediate willingness to pay rate: 75%');
+    expect(promptArg).toContain('Slow ticket turnaround');
   });
 });

@@ -103,15 +103,23 @@ function buildUserPrompt(
           .join('\n')}`
       : '';
 
+  const feedbackQuotes =
+    surveySignal?.recentFeedback && surveySignal.recentFeedback.length > 0
+      ? `\n- Respondent qualitative frustrations:\n${surveySignal.recentFeedback
+          .slice(0, 8)
+          .map((q) => `  • "${q}"`)
+          .join('\n')}`
+      : '';
+
   const surveySection =
     surveySignal && surveySignal.responseCount > 0
-      ? `\n\nReal Customer Survey Signal (${surveySignal.responseCount} respondent(s) from Prvo public validation survey — factor this directly into the "demand_signal" pillar and set "confidence" to "${
+      ? `\n\nReal Customer Survey Signal (${surveySignal.responseCount} respondent(s) from Prvo public validation survey — factor this directly into the "demand_signal" and "problem_severity" pillars and set "confidence" to "${
           surveySignal.responseCount >= 20 || surveySignal.loiCount >= 5
             ? 'high'
             : surveySignal.responseCount >= 5
             ? 'medium'
             : 'low'
-        }"):\n- Total responses: ${surveySignal.responseCount}\n- Early-access / LOI opt-ins: ${surveySignal.loiCount}\n- Average pain rating (1-5): ${surveySignal.avgPainRating ?? 'N/A'}\n- Immediate willingness to pay rate: ${surveySignal.willingToPayRate !== null ? `${surveySignal.willingToPayRate}%` : 'N/A'}`
+        }"):\n- Total responses: ${surveySignal.responseCount}\n- Early-access / LOI opt-ins: ${surveySignal.loiCount}\n- Average pain rating (1-5): ${surveySignal.avgPainRating ?? 'N/A'}\n- Immediate willingness to pay rate: ${surveySignal.willingToPayRate !== null ? `${surveySignal.willingToPayRate}%` : 'N/A'}${feedbackQuotes}`
       : '';
 
   return `Evaluate the following startup idea (Version ${version.versionNumber}):

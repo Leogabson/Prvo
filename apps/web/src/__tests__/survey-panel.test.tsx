@@ -19,6 +19,7 @@ const sampleSurvey: Survey = {
     loiCount: 3,
     avgPainRating: 4.4,
     willingToPayRate: 63,
+    recentFeedback: ['Requests get lost on paper forms.'],
     questionBreakdowns: [],
   },
   createdAt: '2026-11-29T12:00:00.000Z',
@@ -53,5 +54,6 @@ describe('IdeaSurveyPanel Component', () => {
     expect(screen.getByText('63%')).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
     expect(screen.getByText(/\/s\/campusfix-a4f9/)).toBeTruthy();
+    expect(screen.getByText(/Requests get lost on paper forms\./)).toBeTruthy();
   });
 });

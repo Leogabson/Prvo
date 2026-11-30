@@ -190,6 +190,24 @@ export function IdeaSurveyPanel({
           </div>
         </div>
 
+        {summary?.recentFeedback && summary.recentFeedback.length > 0 && (
+          <div className="pt-2 border-t border-stone-border space-y-2">
+            <div className="font-mono text-[10px] uppercase text-ink-muted">
+              Recent Respondent Feedback ({summary.recentFeedback.length})
+            </div>
+            <ul className="space-y-1.5 text-xs text-ink">
+              {summary.recentFeedback.slice(0, 5).map((quote, idx) => (
+                <li
+                  key={idx}
+                  className="p-2.5 rounded border border-stone-border/70 bg-stone/15 italic"
+                >
+                  &ldquo;{quote}&rdquo;
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <p className="text-[11px] font-mono text-ink-muted break-all">
           Public URL:{' '}
           <Link

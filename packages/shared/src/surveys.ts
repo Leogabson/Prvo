@@ -52,6 +52,7 @@ export interface SurveySignalSummary {
   loiCount: number;
   avgPainRating: number | null;
   willingToPayRate: number | null;
+  recentFeedback?: string[];
   questionBreakdowns: Array<{
     questionId: string;
     prompt: string;

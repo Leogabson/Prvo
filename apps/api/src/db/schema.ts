@@ -293,12 +293,42 @@ export const surveyResponses = pgTable(
   ]
 );
 
+/**
+ * Payment transactions table tracking Paystack checkouts and plan upgrades
+ */
+export const paymentTransactions = pgTable(
+  'payment_transactions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    provider: text('provider').default('paystack').notNull(),
+    reference: text('reference').notNull().unique(),
+    plan: text('plan').notNull(),
+    amount: integer('amount').notNull(),
+    currency: text('currency').default('NGN').notNull(),
+    status: text('status', { enum: ['pending', 'success', 'failed'] })
+      .default('pending')
+      .notNull(),
+    authorizationCode: text('authorization_code'),
+    paidAt: timestamp('paid_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('payment_transactions_user_id_idx').on(table.userId),
+    uniqueIndex('payment_transactions_reference_idx').on(table.reference),
+  ]
+);
+
 // Drizzle relations
 export const usersRelations = relations(users, ({ many }) => ({
   refreshTokens: many(refreshTokens),
   passwordResetTokens: many(passwordResetTokens),
   ideas: many(ideas),
   validations: many(ideaValidations),
+  paymentTransactions: many(paymentTransactions),
 }));
 
 export const refreshTokensRelations = relations(refreshTokens, ({ one }) => ({
@@ -368,5 +398,12 @@ export const surveyResponsesRelations = relations(surveyResponses, ({ one }) => 
   survey: one(surveys, {
     fields: [surveyResponses.surveyId],
     references: [surveys.id],
+  }),
+}));
+
+export const paymentTransactionsRelations = relations(paymentTransactions, ({ one }) => ({
+  user: one(users, {
+    fields: [paymentTransactions.userId],
+    references: [users.id],
   }),
 }));

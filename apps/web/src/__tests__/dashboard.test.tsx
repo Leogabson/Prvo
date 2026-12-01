@@ -6,6 +6,7 @@ import { DashboardContent } from '@/components/dashboard-content';
 // Mock router
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => '/dashboard',
 }));
 
 // Mock API client

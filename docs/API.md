@@ -432,3 +432,19 @@ Public endpoint for submitting survey responses.
 - **Rate Limit:** 20 requests / 15 minutes per IP.
 - **Request Body:** `{ "answers": { ... }, "respondentEmail": "...", "loiOptIn": true }`
 - **Response:** `201 Created` with `{ "message": "Thank you — your feedback has been recorded." }`.
+
+---
+
+## 7. Billing Endpoints (Paystack)
+
+### `GET /billing/status`
+Returns the authenticated user's current plan (`free` or `pro`), active idea usage, Pro plan details, and recent payment transactions.
+
+### `POST /billing/checkout`
+Initializes a Paystack transaction for upgrading to `pro` and returns `{ "authorizationUrl", "reference" }`. Requires `Authorization: Bearer <accessToken>`.
+
+### `GET /billing/verify/:reference`
+Verifies a Paystack transaction by reference and upgrades `users.plan` to `pro` upon `success`. Requires `Authorization: Bearer <accessToken>`.
+
+### `POST /billing/webhook`
+Receives Paystack webhook events (`charge.success`, `subscription.disable`) verified via HMAC-SHA512 `x-paystack-signature`.

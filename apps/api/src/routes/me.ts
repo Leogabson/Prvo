@@ -3,7 +3,11 @@ import { eq, and, isNull, inArray, sql } from 'drizzle-orm';
 import { db } from '../db/index.js';
 import { users, ideas, planLimits } from '../db/schema.js';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
-import { updateMeSchema } from '@prvo/shared';
+import {
+  updateMeSchema,
+  FREE_ACTIVE_IDEAS_LIMIT,
+  PRO_ACTIVE_IDEAS_LIMIT,
+} from '@prvo/shared';
 import { toSafeUser } from '../services/auth.js';
 
 export const meRouter = Router();
@@ -38,7 +42,8 @@ export async function getUserUsage(userId: string, plan: string): Promise<{ acti
     )
     .limit(1);
 
-  const limit = limitResult[0]?.value ?? 3;
+  const defaultLimit = plan === 'pro' ? PRO_ACTIVE_IDEAS_LIMIT : FREE_ACTIVE_IDEAS_LIMIT;
+  const limit = limitResult[0]?.value ?? defaultLimit;
 
   return { activeIdeas, limit };
 }

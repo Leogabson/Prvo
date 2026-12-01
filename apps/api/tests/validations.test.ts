@@ -1,6 +1,8 @@
-import { describe, it, expect, beforeEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeEach, afterAll, vi } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
+import * as llmModule from '../src/services/llm.js';
+import * as searchModule from '../src/services/search.js';
 import { db } from '../src/db/index.js';
 import {
   users,
@@ -30,6 +32,10 @@ describe('Validations API Integration Tests', () => {
   };
 
   beforeEach(async () => {
+    vi.restoreAllMocks();
+    vi.spyOn(llmModule, 'createLLMService').mockReturnValue(new llmModule.MockLLMProvider());
+    vi.spyOn(searchModule, 'createSearchService').mockReturnValue(new searchModule.MockSearchProvider());
+
     await db.delete(ideaValidations);
     await db.delete(ideaVersions);
     await db.delete(ideas);

@@ -74,6 +74,12 @@ export const apiEnvSchema = z.object({
   BRAVE_API_KEY: z.string().optional(),
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
+
+  // Paystack Billing (optional in dev/test; configures Pro plan checkout)
+  PAYSTACK_SECRET_KEY: z.string().optional(),
+  PAYSTACK_PRO_AMOUNT_KOBO: z.coerce.number().int().positive().default(1500000),
+  PAYSTACK_CURRENCY: cleanString.default('NGN'),
+  PAYSTACK_PRO_PLAN_CODE: z.string().optional(),
 })
 .superRefine((data, ctx) => {
   if (data.NODE_ENV === 'test') {

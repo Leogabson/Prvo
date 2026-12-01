@@ -6,14 +6,16 @@ import {
   submitSurveyResponseSchema,
 } from '@prvo/shared';
 import { db } from '../db/index.js';
-import { ideas, ideaVersions, surveys, surveyResponses } from '../db/schema.js';
+import { ideas, ideaVersions, surveys, surveyResponses, users } from '../db/schema.js';
 import { type AuthenticatedRequest } from '../middleware/auth.js';
 import { publicSurveyRateLimiter } from '../middleware/rate-limits.js';
 import {
   generateSurveySlug,
-  buildDefaultSurveyQuestions,
+  generateSurveyCopyWithAI,
   computeSurveySignalSummary,
 } from '../services/surveys.js';
+import { emailService } from '../services/email.js';
+import { logger } from '../logger.js';
 
 export const ideaSurveysRouter = Router({ mergeParams: true });
 export const publicSurveysRouter = Router();
@@ -77,19 +79,25 @@ ideaSurveysRouter.post('/', async (req: AuthenticatedRequest, res: Response) => 
   const input = parseResult.data;
   const version = owned.currentVersion;
   const title = input.title || `${owned.idea.title} — Customer Signal Check`;
-  const description =
-    input.description !== undefined
-      ? input.description
-      : 'Quick 60-second feedback on whether this problem matters to you.';
 
-  const questions =
-    input.questions ??
-    buildDefaultSurveyQuestions({
+  let description = input.description ?? null;
+  let questions = input.questions;
+
+  if (!questions) {
+    const generated = await generateSurveyCopyWithAI({
       title: owned.idea.title,
       problem: version?.problem || owned.idea.title,
       targetCustomer: version?.targetCustomer || 'Early adopters',
+      solution: version?.solution || owned.idea.title,
       businessModelNote: version?.businessModelNote || null,
     });
+    questions = generated.questions;
+    if (input.description === undefined) {
+      description = generated.description;
+    }
+  } else if (input.description === undefined) {
+    description = 'Quick 60-second feedback on whether this problem matters to you.';
+  }
 
   const slug = generateSurveySlug(owned.idea.title);
 
@@ -147,7 +155,8 @@ ideaSurveysRouter.get('/', async (req: AuthenticatedRequest, res: Response) => {
   const allResponses = await db
     .select()
     .from(surveyResponses)
-    .where(inArray(surveyResponses.surveyId, surveyIds));
+    .where(inArray(surveyResponses.surveyId, surveyIds))
+    .orderBy(desc(surveyResponses.createdAt));
 
   const bySurvey = new Map<string, typeof allResponses>();
   for (const r of allResponses) {
@@ -156,10 +165,23 @@ ideaSurveysRouter.get('/', async (req: AuthenticatedRequest, res: Response) => {
     bySurvey.set(r.surveyId, arr);
   }
 
-  const enriched = ideaSurveys.map((s) => ({
-    ...s,
-    signalSummary: computeSurveySignalSummary(s.questions, bySurvey.get(s.id) ?? []),
-  }));
+  const enriched = ideaSurveys.map((s) => {
+    const responses = bySurvey.get(s.id) ?? [];
+    const leads = responses
+      .filter((r) => Boolean(r.respondentEmail))
+      .map((r) => ({
+        id: r.id,
+        email: r.respondentEmail!,
+        loiOptIn: r.loiOptIn,
+        createdAt: r.createdAt.toISOString(),
+      }));
+
+    return {
+      ...s,
+      signalSummary: computeSurveySignalSummary(s.questions, responses),
+      leads,
+    };
+  });
 
   res.status(200).json({ surveys: enriched });
 });
@@ -297,12 +319,38 @@ publicSurveysRouter.post(
       }
     }
 
+    const trimmedEmail =
+      respondentEmail && respondentEmail.length > 0 ? respondentEmail : null;
+
     await db.insert(surveyResponses).values({
       surveyId: survey.id,
       answers,
-      respondentEmail: respondentEmail && respondentEmail.length > 0 ? respondentEmail : null,
+      respondentEmail: trimmedEmail,
       loiOptIn: Boolean(loiOptIn),
     });
+
+    if (trimmedEmail) {
+      void (async () => {
+        try {
+          const [ownerRows, ideaRows] = await Promise.all([
+            db.select({ email: users.email }).from(users).where(eq(users.id, survey.userId)).limit(1),
+            db.select({ title: ideas.title }).from(ideas).where(eq(ideas.id, survey.ideaId)).limit(1),
+          ]);
+          const ownerEmail = ownerRows[0]?.email;
+          if (ownerEmail) {
+            await emailService.sendNewLeadNotification({
+              to: ownerEmail,
+              ideaTitle: ideaRows[0]?.title || survey.title,
+              source: 'survey',
+              leadEmail: trimmedEmail,
+              note: loiOptIn ? 'Opted in for early pilot / LOI' : null,
+            });
+          }
+        } catch (err) {
+          logger.warn({ err, surveyId: survey.id }, 'Failed to dispatch survey lead email');
+        }
+      })();
+    }
 
     res.status(201).json({
       message: 'Thank you — your feedback has been recorded.',

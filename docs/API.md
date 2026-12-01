@@ -448,3 +448,25 @@ Verifies a Paystack transaction by reference and upgrades `users.plan` to `pro` 
 
 ### `POST /billing/webhook`
 Receives Paystack webhook events (`charge.success`, `subscription.disable`) verified via HMAC-SHA512 `x-paystack-signature`.
+
+---
+
+## 8. Landing-Page Smoke Test Endpoints
+
+### `POST /ideas/:id/smoke-tests`
+Creates a public early-access smoke-test page for an idea (auto-generating headline, subheadline, 3 value props, CTA label, and price anchor from the current version). Requires `Authorization: Bearer <accessToken>`.
+
+### `GET /ideas/:id/smoke-tests`
+Lists smoke tests for an idea with conversion metrics (`views`, `ctaClicks`, `leadsCount`, `conversionRate`). Requires `Authorization: Bearer <accessToken>`.
+
+### `PATCH /ideas/:id/smoke-tests/:smokeTestId/status`
+Toggles a smoke test between `active` and `paused`. Requires `Authorization: Bearer <accessToken>`.
+
+### `GET /public/smoke-tests/:slug`
+Public endpoint returning the smoke-test page content and status.
+
+### `POST /public/smoke-tests/:slug/view` & `POST /public/smoke-tests/:slug/cta-click`
+Public telemetry endpoints incrementing page views and CTA clicks when `status === 'active'`.
+
+### `POST /public/smoke-tests/:slug/leads`
+Public lead capture endpoint (`{ "email", "name", "note" }`), rate-limited at 20 requests / 15 minutes per IP.

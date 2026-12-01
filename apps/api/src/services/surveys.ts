@@ -1,5 +1,8 @@
 import crypto from 'crypto';
+import { z } from 'zod';
 import type { SurveyQuestion, SurveySignalSummary } from '@prvo/shared';
+import { createLLMService, type LLMService } from './llm.js';
+import { logger } from '../logger.js';
 
 export function generateSurveySlug(title: string): string {
   const base = title
@@ -21,14 +24,14 @@ export function buildDefaultSurveyQuestions(idea: {
   return [
     {
       id: 'q_frequency',
-      prompt: `How often do you encounter this issue: "${idea.problem.slice(0, 120)}${idea.problem.length > 120 ? '...' : ''}"?`,
+      prompt: `How often do you run into the challenge that ${idea.title} is trying to solve?`,
       type: 'single_choice',
       required: true,
       options: ['Daily', 'Weekly', 'Monthly', 'Rarely or never'],
     },
     {
       id: 'q_severity',
-      prompt: 'How painful is your current workaround? (1 = minor annoyance, 5 = critical blocker)',
+      prompt: `How severely does the lack of a solution like ${idea.title} slow you down or cost you today? (1 = minor annoyance, 5 = critical blocker)`,
       type: 'rating_1_5',
       required: true,
     },
@@ -46,6 +49,93 @@ export function buildDefaultSurveyQuestions(idea: {
       required: false,
     },
   ];
+}
+
+const aiSurveyCopySchema = z.object({
+  description: z.string().min(10).max(300),
+  frequencyPrompt: z.string().min(10).max(260),
+  severityPrompt: z.string().min(10).max(260),
+  wtpPrompt: z.string().min(10).max(260),
+  feedbackPrompt: z.string().min(10).max(260),
+});
+
+/**
+ * Uses Gemini fast model to refine the founder's raw problem statement into
+ * crisp, natural, respondent-facing survey questions (no mid-sentence truncation).
+ */
+export async function generateSurveyCopyWithAI(
+  idea: {
+    title: string;
+    problem: string;
+    targetCustomer: string;
+    solution: string;
+    businessModelNote?: string | null;
+  },
+  llm?: LLMService,
+): Promise<{ description: string; questions: SurveyQuestion[] }> {
+  const fallbackQuestions = buildDefaultSurveyQuestions(idea);
+  const fallbackDescription =
+    'Quick 60-second feedback on whether this problem matters to you.';
+
+  try {
+    const service = llm ?? createLLMService();
+    if (service.providerName === 'mock-gemini') {
+      return { description: fallbackDescription, questions: fallbackQuestions };
+    }
+
+    const { data } = await service.generateJSON(
+      {
+        model: service.fastModel,
+        temperature: 0.3,
+        systemPrompt: `You write concise, plainspoken customer discovery survey questions.
+Rules:
+- Never paste or truncate the founder's raw paragraph with "...".
+- Distill the core pain into a single clear, natural question a busy customer can answer in 5 seconds.
+- Return ONLY valid JSON matching the requested fields.`,
+        userPrompt: `Product: ${idea.title}
+Target Customer: ${idea.targetCustomer}
+Founder's Problem Statement: ${idea.problem}
+Proposed Solution: ${idea.solution}
+Pricing Note: ${idea.businessModelNote || 'Not specified'}
+
+Return JSON:
+{
+  "description": "1 short inviting sentence for the survey header",
+  "frequencyPrompt": "Natural question asking how often they experience this specific pain (no quotes, no ellipsis)",
+  "severityPrompt": "Explicit 1-5 rating question naming the exact friction or workaround they deal with today, ending with '(1 = minor annoyance, 5 = critical blocker)'",
+  "wtpPrompt": "Natural question asking if they would pay for this solution (include pricing cleanly if relevant)",
+  "feedbackPrompt": "Specific open-ended question about their biggest frustration with their current workaround"
+}`,
+      },
+      aiSurveyCopySchema,
+    );
+
+    const questions: SurveyQuestion[] = [
+      {
+        ...fallbackQuestions[0]!,
+        prompt: data.frequencyPrompt,
+      },
+      {
+        ...fallbackQuestions[1]!,
+        prompt: data.severityPrompt.includes('1 =')
+          ? data.severityPrompt
+          : `${data.severityPrompt} (1 = minor annoyance, 5 = critical blocker)`,
+      },
+      {
+        ...fallbackQuestions[2]!,
+        prompt: data.wtpPrompt,
+      },
+      {
+        ...fallbackQuestions[3]!,
+        prompt: data.feedbackPrompt,
+      },
+    ];
+
+    return { description: data.description, questions };
+  } catch (err) {
+    logger.warn({ err }, 'AI survey copy generation failed; falling back to default questions');
+    return { description: fallbackDescription, questions: fallbackQuestions };
+  }
 }
 
 export function computeSurveySignalSummary(

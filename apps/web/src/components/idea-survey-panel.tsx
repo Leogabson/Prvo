@@ -2,9 +2,10 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Check, Copy, ExternalLink, MessageSquarePlus } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, MessageSquarePlus } from 'lucide-react';
 import type { Survey } from '@prvo/shared';
 import { apiFetch } from '@/lib/api-client';
+import { downloadCsv } from '@/lib/csv';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -106,7 +107,16 @@ export function IdeaSurveyPanel({
   }
 
   const summary = activeSurvey.signalSummary;
+  const leads = activeSurvey.leads ?? [];
   const sharePath = `/s/${activeSurvey.slug}`;
+
+  const handleExportSurveyLeads = () => {
+    downloadCsv(
+      `${activeSurvey.slug}-survey-contacts.csv`,
+      ['Email', 'LOI Opt-In', 'Submitted At'],
+      leads.map((l) => [l.email, l.loiOptIn ? 'Yes' : 'No', l.createdAt]),
+    );
+  };
 
   return (
     <Card className="border-stone-border bg-paper">
@@ -205,6 +215,50 @@ export function IdeaSurveyPanel({
                 </li>
               ))}
             </ul>
+          </div>
+        )}
+
+        {leads.length > 0 && (
+          <div className="pt-2 border-t border-stone-border space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] uppercase text-ink-muted">
+                Respondent Contacts &amp; LOIs ({leads.length})
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleExportSurveyLeads}
+                className="text-[11px] h-7 px-2.5 gap-1"
+              >
+                <Download className="h-3 w-3" />
+                Export CSV
+              </Button>
+            </div>
+            <div className="overflow-x-auto border border-stone-border rounded">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-stone-border bg-stone/20 font-mono text-[10px] uppercase text-ink-muted">
+                    <th className="py-2 px-3">Email</th>
+                    <th className="py-2 px-3">LOI Opt-in</th>
+                    <th className="py-2 px-3 text-right">Date</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-border">
+                  {leads.map((lead) => (
+                    <tr key={lead.id}>
+                      <td className="py-2 px-3 font-mono text-ink">{lead.email}</td>
+                      <td className="py-2 px-3 font-mono text-ink-muted">
+                        {lead.loiOptIn ? 'Yes (LOI)' : 'Updates only'}
+                      </td>
+                      <td className="py-2 px-3 font-mono text-ink-muted text-right whitespace-nowrap">
+                        {new Date(lead.createdAt).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 

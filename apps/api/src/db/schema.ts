@@ -11,7 +11,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
-import type { ValidationReport, SurveyQuestion } from '@prvo/shared';
+import type { ValidationReport, SurveyQuestion, SmokeTestContent } from '@prvo/shared';
 
 /**
  * Smoke-test table verifying database connection and migration execution.
@@ -322,6 +322,56 @@ export const paymentTransactions = pgTable(
   ]
 );
 
+/**
+ * Landing-page smoke tests for measuring real visitor-to-lead conversion
+ */
+export const smokeTests = pgTable(
+  'smoke_tests',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    ideaId: uuid('idea_id')
+      .notNull()
+      .references(() => ideas.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    slug: text('slug').notNull().unique(),
+    status: text('status', { enum: ['active', 'paused'] })
+      .default('active')
+      .notNull(),
+    content: jsonb('content').$type<SmokeTestContent>().notNull(),
+    views: integer('views').default(0).notNull(),
+    ctaClicks: integer('cta_clicks').default(0).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('smoke_tests_idea_id_idx').on(table.ideaId),
+    index('smoke_tests_user_id_idx').on(table.userId),
+    uniqueIndex('smoke_tests_slug_idx').on(table.slug),
+  ]
+);
+
+/**
+ * Waitlist / pilot leads captured by landing-page smoke tests
+ */
+export const smokeTestLeads = pgTable(
+  'smoke_test_leads',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    smokeTestId: uuid('smoke_test_id')
+      .notNull()
+      .references(() => smokeTests.id, { onDelete: 'cascade' }),
+    email: text('email').notNull(),
+    name: text('name'),
+    note: text('note'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('smoke_test_leads_smoke_test_id_idx').on(table.smokeTestId),
+  ]
+);
+
 // Drizzle relations
 export const usersRelations = relations(users, ({ many }) => ({
   refreshTokens: many(refreshTokens),
@@ -405,5 +455,24 @@ export const paymentTransactionsRelations = relations(paymentTransactions, ({ on
   user: one(users, {
     fields: [paymentTransactions.userId],
     references: [users.id],
+  }),
+}));
+
+export const smokeTestsRelations = relations(smokeTests, ({ one, many }) => ({
+  idea: one(ideas, {
+    fields: [smokeTests.ideaId],
+    references: [ideas.id],
+  }),
+  user: one(users, {
+    fields: [smokeTests.userId],
+    references: [users.id],
+  }),
+  leads: many(smokeTestLeads),
+}));
+
+export const smokeTestLeadsRelations = relations(smokeTestLeads, ({ one }) => ({
+  smokeTest: one(smokeTests, {
+    fields: [smokeTestLeads.smokeTestId],
+    references: [smokeTests.id],
   }),
 }));

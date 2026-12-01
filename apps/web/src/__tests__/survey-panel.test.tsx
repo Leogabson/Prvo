@@ -22,6 +22,14 @@ const sampleSurvey: Survey = {
     recentFeedback: ['Requests get lost on paper forms.'],
     questionBreakdowns: [],
   },
+  leads: [
+    {
+      id: 'resp-1',
+      email: 'director@campus.edu',
+      loiOptIn: true,
+      createdAt: '2026-12-01T10:30:00.000Z',
+    },
+  ],
   createdAt: '2026-11-29T12:00:00.000Z',
   updatedAt: '2026-11-29T12:00:00.000Z',
 };
@@ -55,5 +63,6 @@ describe('IdeaSurveyPanel Component', () => {
     expect(screen.getByText('3')).toBeTruthy();
     expect(screen.getByText(/\/s\/campusfix-a4f9/)).toBeTruthy();
     expect(screen.getByText(/Requests get lost on paper forms\./)).toBeTruthy();
+    expect(screen.getByText('director@campus.edu')).toBeTruthy();
   });
 });

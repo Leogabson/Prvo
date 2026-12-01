@@ -8,9 +8,33 @@ export interface SendEmailOptions {
   html?: string;
 }
 
+export interface LeadNotificationOptions {
+  to: string;
+  ideaTitle: string;
+  source: 'smoke_test' | 'survey';
+  leadEmail: string;
+  leadName?: string | null;
+  note?: string | null;
+}
+
 export interface EmailService {
   sendEmail(options: SendEmailOptions): Promise<void>;
   sendPasswordResetEmail(to: string, resetLink: string): Promise<void>;
+  sendNewLeadNotification(options: LeadNotificationOptions): Promise<void>;
+}
+
+function buildLeadNotificationContent(options: LeadNotificationOptions) {
+  const sourceLabel =
+    options.source === 'smoke_test' ? 'Landing-Page Smoke Test' : 'Validation Survey';
+  const subject = `[Prvo] New ${sourceLabel} lead for ${options.ideaTitle}`;
+  const lines = [
+    `You received a new lead on "${options.ideaTitle}" via your ${sourceLabel}.`,
+    '',
+    `Email: ${options.leadEmail}`,
+    ...(options.leadName ? [`Name: ${options.leadName}`] : []),
+    ...(options.note ? [`Note: ${options.note}`] : []),
+  ];
+  return { subject, text: lines.join('\n') };
 }
 
 export class ConsoleEmailProvider implements EmailService {
@@ -28,6 +52,11 @@ export class ConsoleEmailProvider implements EmailService {
       subject: 'Reset your Prvo password',
       text,
     });
+  }
+
+  async sendNewLeadNotification(options: LeadNotificationOptions): Promise<void> {
+    const { subject, text } = buildLeadNotificationContent(options);
+    await this.sendEmail({ to: options.to, subject, text });
   }
 }
 
@@ -79,6 +108,11 @@ export class ResendEmailProvider implements EmailService {
       text,
       html,
     });
+  }
+
+  async sendNewLeadNotification(options: LeadNotificationOptions): Promise<void> {
+    const { subject, text } = buildLeadNotificationContent(options);
+    await this.sendEmail({ to: options.to, subject, text });
   }
 }
 

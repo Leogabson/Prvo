@@ -7,6 +7,7 @@ import { createIdeaSchema, updateIdeaSchema, type IdeaValidationSummary } from '
 import { getUserUsage } from './me.js';
 import { validationsRouter } from './validations.js';
 import { ideaSurveysRouter } from './surveys.js';
+import { ideaSmokeTestsRouter } from './smoke-tests.js';
 
 export const ideasRouter = Router();
 
@@ -475,6 +476,7 @@ ideasRouter.get('/:id/versions', async (req: AuthenticatedRequest, res: Response
   });
 });
 
-// Nested validation & survey routes
+// Nested validation, survey & smoke-test routes
 ideasRouter.use('/:id/validations', validationsRouter);
 ideasRouter.use('/:id/surveys', ideaSurveysRouter);
+ideasRouter.use('/:id/smoke-tests', ideaSmokeTestsRouter);

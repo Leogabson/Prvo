@@ -17,6 +17,7 @@ import {
   type IdeaVersion,
   type IdeaValidation,
   type Survey,
+  type SmokeTest,
 } from '@prvo/shared';
 import { useAuth, ProtectedRoute } from '@/lib/auth-context';
 import { apiFetch } from '@/lib/api-client';
@@ -32,6 +33,7 @@ import { ConfirmDialog } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/toast';
 import { VerdictReport } from '@/components/verdict-report';
 import { IdeaSurveyPanel } from '@/components/idea-survey-panel';
+import { IdeaSmokeTestPanel } from '@/components/idea-smoke-test-panel';
 
 function IdeaDetailContent() {
   const params = useParams();
@@ -45,6 +47,7 @@ function IdeaDetailContent() {
   const [versions, setVersions] = React.useState<IdeaVersion[]>([]);
   const [validations, setValidations] = React.useState<IdeaValidation[]>([]);
   const [surveys, setSurveys] = React.useState<Survey[]>([]);
+  const [smokeTests, setSmokeTests] = React.useState<SmokeTest[]>([]);
   const [selectedValidationId, setSelectedValidationId] = React.useState<string | null>(null);
   const [focusPillars, setFocusPillars] = React.useState<PillarKey[]>([]);
   const [validationNotes, setValidationNotes] = React.useState('');
@@ -92,11 +95,12 @@ function IdeaDetailContent() {
   const loadData = React.useCallback(async () => {
     if (!id) return;
     try {
-      const [ideaData, versionsData, validationsData, surveysData] = await Promise.all([
+      const [ideaData, versionsData, validationsData, surveysData, smokeTestsData] = await Promise.all([
         apiFetch<{ idea: Idea; currentVersion: IdeaVersion | null }>(`/ideas/${id}`),
         apiFetch<{ versions: IdeaVersion[] }>(`/ideas/${id}/versions`),
         apiFetch<{ validations: IdeaValidation[] }>(`/ideas/${id}/validations`),
         apiFetch<{ surveys: Survey[] }>(`/ideas/${id}/surveys`),
+        apiFetch<{ smokeTests: SmokeTest[] }>(`/ideas/${id}/smoke-tests`),
       ]);
 
       setIdea(ideaData.idea);
@@ -104,6 +108,7 @@ function IdeaDetailContent() {
       setVersions(versionsData.versions);
       setValidations(validationsData.validations);
       setSurveys(surveysData.surveys);
+      setSmokeTests(smokeTestsData.smokeTests);
       if (validationsData.validations.length > 0) {
         setSelectedValidationId((prev) =>
           prev && validationsData.validations.some((v) => v.id === prev)
@@ -479,6 +484,13 @@ function IdeaDetailContent() {
             ideaId={id}
             surveys={surveys}
             onSurveyUpdated={loadData}
+          />
+
+          {/* Landing-Page Smoke Test Panel */}
+          <IdeaSmokeTestPanel
+            ideaId={id}
+            smokeTests={smokeTests}
+            onSmokeTestUpdated={loadData}
           />
 
           {/* Validation Score & Verdict Section */}

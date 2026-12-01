@@ -61,6 +61,13 @@ export interface SurveySignalSummary {
   }>;
 }
 
+export interface SurveyLead {
+  id: string;
+  email: string;
+  loiOptIn: boolean;
+  createdAt: string;
+}
+
 export interface Survey {
   id: string;
   ideaId: string;
@@ -71,6 +78,7 @@ export interface Survey {
   status: SurveyStatus;
   questions: SurveyQuestion[];
   signalSummary?: SurveySignalSummary;
+  leads?: SurveyLead[];
   createdAt: string;
   updatedAt: string;
 }

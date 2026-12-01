@@ -1,13 +1,22 @@
 import { Router, type Response } from 'express';
 import { eq, and, isNull, desc, inArray } from 'drizzle-orm';
-import { triggerValidationSchema, type SurveySignalSummary } from '@prvo/shared';
+import { triggerValidationSchema, type SurveySignalSummary, type SmokeTestMetrics } from '@prvo/shared';
 import { db } from '../db/index.js';
-import { ideas, ideaVersions, ideaValidations, surveys, surveyResponses } from '../db/schema.js';
+import {
+  ideas,
+  ideaVersions,
+  ideaValidations,
+  surveys,
+  surveyResponses,
+  smokeTests,
+  smokeTestLeads,
+} from '../db/schema.js';
 import { type AuthenticatedRequest } from '../middleware/auth.js';
 import { validationRateLimiter } from '../middleware/rate-limits.js';
 import { createLLMService, LLMServiceError } from '../services/llm.js';
 import { ValidationService } from '../services/validation.js';
 import { computeSurveySignalSummary } from '../services/surveys.js';
+import { computeSmokeTestMetrics } from '../services/smoke-tests.js';
 import { logger } from '../logger.js';
 
 export const validationsRouter = Router({ mergeParams: true });
@@ -113,10 +122,29 @@ validationsRouter.post(
         }
       }
 
+      // Gather any landing-page smoke-test conversion metrics
+      let smokeTestMetrics: SmokeTestMetrics | null = null;
+      const ideaSmokeTests = await db
+        .select()
+        .from(smokeTests)
+        .where(eq(smokeTests.ideaId, ideaId))
+        .orderBy(desc(smokeTests.createdAt));
+
+      if (ideaSmokeTests.length > 0) {
+        const totalViews = ideaSmokeTests.reduce((acc, s) => acc + s.views, 0);
+        const totalClicks = ideaSmokeTests.reduce((acc, s) => acc + s.ctaClicks, 0);
+        const leadRows = await db
+          .select({ id: smokeTestLeads.id })
+          .from(smokeTestLeads)
+          .where(inArray(smokeTestLeads.smokeTestId, ideaSmokeTests.map((s) => s.id)));
+        smokeTestMetrics = computeSmokeTestMetrics(totalViews, totalClicks, leadRows.length);
+      }
+
       const { report, modelUsed } = await validationService.validateIdeaVersion(
         owned.currentVersion,
         parseResult.data,
         surveySignal,
+        smokeTestMetrics,
       );
 
       const [completedRun] = await db

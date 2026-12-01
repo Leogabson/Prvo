@@ -11,6 +11,7 @@ import {
   type TriggerValidationInput,
   type EvidenceSource,
   type SurveySignalSummary,
+  type SmokeTestMetrics,
 } from '@prvo/shared';
 import { createLLMService, type LLMService } from './llm.js';
 import { createSearchService, type SearchService } from './search.js';
@@ -78,6 +79,7 @@ function buildUserPrompt(
   options?: TriggerValidationInput,
   evidenceSources: EvidenceSource[] = [],
   surveySignal?: SurveySignalSummary | null,
+  smokeTestMetrics?: SmokeTestMetrics | null,
 ): string {
   const industryLabel =
     version.industry === 'other' && version.industryOther
@@ -122,6 +124,11 @@ function buildUserPrompt(
         }"):\n- Total responses: ${surveySignal.responseCount}\n- Early-access / LOI opt-ins: ${surveySignal.loiCount}\n- Average pain rating (1-5): ${surveySignal.avgPainRating ?? 'N/A'}\n- Immediate willingness to pay rate: ${surveySignal.willingToPayRate !== null ? `${surveySignal.willingToPayRate}%` : 'N/A'}${feedbackQuotes}`
       : '';
 
+  const smokeTestSection =
+    smokeTestMetrics && (smokeTestMetrics.views > 0 || smokeTestMetrics.leadsCount > 0)
+      ? `\n\nLanding-Page Smoke Test Traction (live visitor-to-lead conversion — factor into "demand_signal"):\n- Page views: ${smokeTestMetrics.views}\n- CTA clicks: ${smokeTestMetrics.ctaClicks}\n- Waitlist / Pilot leads: ${smokeTestMetrics.leadsCount}\n- Visitor-to-lead conversion rate: ${smokeTestMetrics.conversionRate !== null ? `${smokeTestMetrics.conversionRate}%` : 'N/A'}`
+      : '';
+
   return `Evaluate the following startup idea (Version ${version.versionNumber}):
 
 Title: ${version.title}
@@ -137,7 +144,7 @@ Target Customer:
 ${version.targetCustomer}
 
 Proposed Solution:
-${version.solution}${focusSection}${notesSection}${evidenceSection}${surveySection}
+${version.solution}${focusSection}${notesSection}${evidenceSection}${surveySection}${smokeTestSection}
 
 Return a JSON object with:
 {
@@ -207,13 +214,20 @@ export class ValidationService {
     version: IdeaVersionInput,
     options?: TriggerValidationInput,
     surveySignal?: SurveySignalSummary | null,
+    smokeTestMetrics?: SmokeTestMetrics | null,
   ): Promise<{ report: ValidationReport; modelUsed: string }> {
     const evidenceSources = await this.gatherMarketEvidence(version);
 
     const { data, model } = await this.llm.generateJSON(
       {
         systemPrompt: SYSTEM_PROMPT,
-        userPrompt: buildUserPrompt(version, options, evidenceSources, surveySignal),
+        userPrompt: buildUserPrompt(
+          version,
+          options,
+          evidenceSources,
+          surveySignal,
+          smokeTestMetrics,
+        ),
         temperature: 0.25,
       },
       llmValidationOutputSchema,

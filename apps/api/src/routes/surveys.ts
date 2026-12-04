@@ -3,6 +3,7 @@ import { eq, and, isNull, desc, inArray } from 'drizzle-orm';
 import {
   createSurveySchema,
   updateSurveyStatusSchema,
+  updateSurveyCopySchema,
   submitSurveyResponseSchema,
 } from '@prvo/shared';
 import { db } from '../db/index.js';
@@ -184,6 +185,50 @@ ideaSurveysRouter.get('/', async (req: AuthenticatedRequest, res: Response) => {
   });
 
   res.status(200).json({ surveys: enriched });
+});
+
+/**
+ * PATCH /ideas/:id/surveys/:surveyId
+ * Updates survey title, description, and question prompts.
+ */
+ideaSurveysRouter.patch('/:surveyId', async (req: AuthenticatedRequest, res: Response) => {
+  const userId = req.user!.sub;
+  const ideaId = getParam(req, 'id');
+  const surveyId = getParam(req, 'surveyId');
+
+  const parseResult = updateSurveyCopySchema.safeParse(req.body);
+  if (!parseResult.success) {
+    res.status(400).json({
+      error: 'VALIDATION_ERROR',
+      message: 'Invalid survey copy',
+      issues: parseResult.error.issues,
+    });
+    return;
+  }
+
+  const [updated] = await db
+    .update(surveys)
+    .set({
+      title: parseResult.data.title,
+      description: parseResult.data.description ?? null,
+      questions: parseResult.data.questions,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(surveys.id, surveyId),
+        eq(surveys.ideaId, ideaId),
+        eq(surveys.userId, userId),
+      ),
+    )
+    .returning();
+
+  if (!updated) {
+    res.status(404).json({ error: 'NOT_FOUND', message: 'Survey not found' });
+    return;
+  }
+
+  res.status(200).json({ survey: updated });
 });
 
 /**

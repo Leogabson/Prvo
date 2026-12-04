@@ -33,6 +33,14 @@ export const updateSurveyStatusSchema = z.object({
   status: z.enum(SURVEY_STATUSES),
 });
 
+export const updateSurveyCopySchema = z.object({
+  title: z.string().trim().min(3, 'Title must be at least 3 characters').max(120),
+  description: z.string().trim().max(500).optional().nullable(),
+  questions: z.array(surveyQuestionSchema).min(1).max(8),
+});
+
+export type UpdateSurveyCopyInput = z.infer<typeof updateSurveyCopySchema>;
+
 export const submitSurveyResponseSchema = z.object({
   answers: z.record(z.string(), z.union([z.string().max(1000), z.number().min(1).max(5)])),
   respondentEmail: z

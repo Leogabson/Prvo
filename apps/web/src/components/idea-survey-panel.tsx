@@ -2,12 +2,15 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Check, Copy, Download, ExternalLink, MessageSquarePlus } from 'lucide-react';
-import type { Survey } from '@prvo/shared';
+import { Check, Copy, Download, ExternalLink, MessageSquarePlus, Pencil } from 'lucide-react';
+import type { Survey, SurveyQuestion } from '@prvo/shared';
 import { apiFetch } from '@/lib/api-client';
 import { downloadCsv } from '@/lib/csv';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/components/ui/toast';
 
@@ -27,12 +30,48 @@ export function IdeaSurveyPanel({
   const [isToggling, setIsToggling] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const [origin, setOrigin] = React.useState('');
+  const [isEditing, setIsEditing] = React.useState(false);
+  const [isSaving, setIsSaving] = React.useState(false);
+  const [editTitle, setEditTitle] = React.useState('');
+  const [editDescription, setEditDescription] = React.useState('');
+  const [editQuestions, setEditQuestions] = React.useState<SurveyQuestion[]>([]);
 
   React.useEffect(() => {
     setOrigin(window.location.origin);
   }, []);
 
   const activeSurvey = surveys[0] ?? null;
+
+  const startEditing = () => {
+    if (!activeSurvey) return;
+    setEditTitle(activeSurvey.title);
+    setEditDescription(activeSurvey.description || '');
+    setEditQuestions(activeSurvey.questions.map((q) => ({ ...q })));
+    setIsEditing(true);
+  };
+
+  const handleSaveCopy = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeSurvey) return;
+    setIsSaving(true);
+    try {
+      await apiFetch(`/ideas/${ideaId}/surveys/${activeSurvey.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          title: editTitle.trim(),
+          description: editDescription.trim() || null,
+          questions: editQuestions,
+        }),
+      });
+      toast('Survey copy updated', 'success');
+      setIsEditing(false);
+      await onSurveyUpdated();
+    } catch (err: unknown) {
+      toast(err instanceof Error ? err.message : 'Failed to save survey copy', 'error');
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const handleCreateSurvey = async () => {
     setIsCreating(true);
@@ -143,6 +182,16 @@ export function IdeaSurveyPanel({
             type="button"
             variant="outline"
             size="sm"
+            onClick={startEditing}
+            className="text-xs gap-1.5"
+          >
+            <Pencil className="h-3 w-3" />
+            Edit Copy
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
             onClick={() => handleCopyLink(activeSurvey.slug)}
             className="text-xs gap-1.5"
           >
@@ -169,6 +218,85 @@ export function IdeaSurveyPanel({
       </CardHeader>
 
       <CardContent className="p-4 space-y-3">
+        {isEditing ? (
+          <form onSubmit={handleSaveCopy} className="space-y-4 p-4 rounded-md border border-stone-border bg-stone/15">
+            <div className="space-y-1.5">
+              <Label htmlFor="survey-edit-title" className="text-xs">
+                Survey Title
+              </Label>
+              <Input
+                id="survey-edit-title"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                required
+                minLength={3}
+                maxLength={120}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="survey-edit-desc" className="text-xs">
+                Intro Description (optional)
+              </Label>
+              <Input
+                id="survey-edit-desc"
+                value={editDescription}
+                onChange={(e) => setEditDescription(e.target.value)}
+                maxLength={500}
+              />
+            </div>
+
+            <div className="space-y-3">
+              <span className="font-mono text-[10px] uppercase text-ink-muted block">
+                Questions
+              </span>
+              {editQuestions.map((q, idx) => (
+                <div key={q.id} className="space-y-1">
+                  <Label htmlFor={`survey-q-${q.id}`} className="text-xs font-mono text-ink-muted">
+                    Q{String(idx + 1).padStart(2, '0')} ({q.type.replace('_', ' ')})
+                  </Label>
+                  <Textarea
+                    id={`survey-q-${q.id}`}
+                    rows={2}
+                    value={q.prompt}
+                    required
+                    minLength={3}
+                    maxLength={300}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setEditQuestions((prev) =>
+                        prev.map((item) => (item.id === q.id ? { ...item, prompt: val } : item)),
+                      );
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setIsEditing(false)}
+                disabled={isSaving}
+                className="text-xs"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                disabled={isSaving}
+                className="bg-vermilion hover:bg-vermilion/90 text-xs"
+              >
+                {isSaving ? 'Saving...' : 'Save Copy'}
+              </Button>
+            </div>
+          </form>
+        ) : null}
+
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div className="p-3 rounded border border-stone-border bg-stone/20">
             <div className="font-mono text-[10px] uppercase text-ink-muted">Responses</div>

@@ -31,6 +31,9 @@ export const updateSmokeTestStatusSchema = z.object({
   status: z.enum(SMOKE_TEST_STATUSES),
 });
 
+export const updateSmokeTestContentSchema = smokeTestContentSchema;
+export type UpdateSmokeTestContentInput = z.infer<typeof updateSmokeTestContentSchema>;
+
 export const submitSmokeLeadSchema = z.object({
   email: z.string().trim().email('Please enter a valid email address'),
   name: z.string().trim().max(100).optional().or(z.literal('')).nullable(),

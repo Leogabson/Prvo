@@ -3,6 +3,7 @@ import { eq, and, isNull, desc, inArray, sql } from 'drizzle-orm';
 import {
   createSmokeTestSchema,
   updateSmokeTestStatusSchema,
+  updateSmokeTestContentSchema,
   submitSmokeLeadSchema,
 } from '@prvo/shared';
 import { db } from '../db/index.js';
@@ -185,6 +186,48 @@ ideaSmokeTestsRouter.get('/', async (req: AuthenticatedRequest, res: Response) =
   });
 
   res.status(200).json({ smokeTests: enriched });
+});
+
+/**
+ * PATCH /ideas/:id/smoke-tests/:smokeTestId
+ * Updates smoke-test landing page copy (headline, subheadline, valueProps, CTA, priceAnchor).
+ */
+ideaSmokeTestsRouter.patch('/:smokeTestId', async (req: AuthenticatedRequest, res: Response) => {
+  const userId = req.user!.sub;
+  const ideaId = getParam(req, 'id');
+  const smokeTestId = getParam(req, 'smokeTestId');
+
+  const parseResult = updateSmokeTestContentSchema.safeParse(req.body);
+  if (!parseResult.success) {
+    res.status(400).json({
+      error: 'VALIDATION_ERROR',
+      message: 'Invalid landing-page copy',
+      issues: parseResult.error.issues,
+    });
+    return;
+  }
+
+  const [updated] = await db
+    .update(smokeTests)
+    .set({
+      content: parseResult.data,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(smokeTests.id, smokeTestId),
+        eq(smokeTests.ideaId, ideaId),
+        eq(smokeTests.userId, userId),
+      ),
+    )
+    .returning();
+
+  if (!updated) {
+    res.status(404).json({ error: 'NOT_FOUND', message: 'Smoke test not found' });
+    return;
+  }
+
+  res.status(200).json({ smokeTest: updated });
 });
 
 /**

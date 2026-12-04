@@ -2,12 +2,15 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Check, Copy, Download, ExternalLink, Rocket } from 'lucide-react';
-import type { SmokeTest } from '@prvo/shared';
+import { Check, Copy, Download, ExternalLink, Pencil, Rocket } from 'lucide-react';
+import type { SmokeTest, SmokeTestContent } from '@prvo/shared';
 import { apiFetch } from '@/lib/api-client';
 import { downloadCsv } from '@/lib/csv';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/components/ui/toast';
 
@@ -27,12 +30,49 @@ export function IdeaSmokeTestPanel({
   const [isToggling, setIsToggling] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const [origin, setOrigin] = React.useState('');
+  const [isEditing, setIsEditing] = React.useState(false);
+  const [isSaving, setIsSaving] = React.useState(false);
+  const [editContent, setEditContent] = React.useState<SmokeTestContent | null>(null);
 
   React.useEffect(() => {
     setOrigin(window.location.origin);
   }, []);
 
   const activeTest = smokeTests[0] ?? null;
+
+  const startEditing = () => {
+    if (!activeTest) return;
+    setEditContent({
+      ...activeTest.content,
+      valueProps: activeTest.content.valueProps.map((vp) => ({ ...vp })),
+    });
+    setIsEditing(true);
+  };
+
+  const handleSaveCopy = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeTest || !editContent) return;
+    setIsSaving(true);
+    try {
+      await apiFetch(`/ideas/${ideaId}/smoke-tests/${activeTest.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          headline: editContent.headline.trim(),
+          subheadline: editContent.subheadline.trim(),
+          ctaLabel: editContent.ctaLabel.trim(),
+          priceAnchor: editContent.priceAnchor?.trim() || null,
+          valueProps: editContent.valueProps,
+        }),
+      });
+      toast('Smoke-test page copy updated', 'success');
+      setIsEditing(false);
+      await onSmokeTestUpdated();
+    } catch (err: unknown) {
+      toast(err instanceof Error ? err.message : 'Failed to save landing-page copy', 'error');
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const handleCreate = async () => {
     setIsCreating(true);
@@ -143,6 +183,16 @@ export function IdeaSmokeTestPanel({
             type="button"
             variant="outline"
             size="sm"
+            onClick={startEditing}
+            className="text-xs gap-1.5"
+          >
+            <Pencil className="h-3 w-3" />
+            Edit Copy
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
             onClick={() => handleCopy(activeTest.slug)}
             className="text-xs gap-1.5"
           >
@@ -173,6 +223,140 @@ export function IdeaSmokeTestPanel({
       </CardHeader>
 
       <CardContent className="p-4 space-y-3">
+        {isEditing && editContent ? (
+          <form onSubmit={handleSaveCopy} className="space-y-4 p-4 rounded-md border border-stone-border bg-stone/15">
+            <div className="space-y-1.5">
+              <Label htmlFor="st-edit-headline" className="text-xs">
+                Headline
+              </Label>
+              <Input
+                id="st-edit-headline"
+                value={editContent.headline}
+                onChange={(e) => setEditContent({ ...editContent, headline: e.target.value })}
+                required
+                minLength={3}
+                maxLength={140}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="st-edit-subheadline" className="text-xs">
+                Subheadline
+              </Label>
+              <Textarea
+                id="st-edit-subheadline"
+                rows={2}
+                value={editContent.subheadline}
+                onChange={(e) => setEditContent({ ...editContent, subheadline: e.target.value })}
+                required
+                minLength={10}
+                maxLength={400}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="st-edit-cta" className="text-xs">
+                  CTA Button Label
+                </Label>
+                <Input
+                  id="st-edit-cta"
+                  value={editContent.ctaLabel}
+                  onChange={(e) => setEditContent({ ...editContent, ctaLabel: e.target.value })}
+                  required
+                  minLength={2}
+                  maxLength={50}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="st-edit-price" className="text-xs">
+                  Price Anchor (optional)
+                </Label>
+                <Input
+                  id="st-edit-price"
+                  value={editContent.priceAnchor || ''}
+                  onChange={(e) => setEditContent({ ...editContent, priceAnchor: e.target.value })}
+                  maxLength={120}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <span className="font-mono text-[10px] uppercase text-ink-muted block">
+                Value Propositions
+              </span>
+              {editContent.valueProps.map((vp, idx) => (
+                <div key={idx} className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <Input
+                    aria-label={`Value prop ${idx + 1} title`}
+                    value={vp.title}
+                    required
+                    minLength={2}
+                    maxLength={100}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setEditContent((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              valueProps: prev.valueProps.map((item, i) =>
+                                i === idx ? { ...item, title: val } : item,
+                              ),
+                            }
+                          : prev,
+                      );
+                    }}
+                  />
+                  <Input
+                    aria-label={`Value prop ${idx + 1} description`}
+                    className="sm:col-span-2"
+                    value={vp.description}
+                    required
+                    minLength={5}
+                    maxLength={300}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setEditContent((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              valueProps: prev.valueProps.map((item, i) =>
+                                i === idx ? { ...item, description: val } : item,
+                              ),
+                            }
+                          : prev,
+                      );
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setIsEditing(false)}
+                disabled={isSaving}
+                className="text-xs"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                disabled={isSaving}
+                className="bg-vermilion hover:bg-vermilion/90 text-xs"
+              >
+                {isSaving ? 'Saving...' : 'Save Copy'}
+              </Button>
+            </div>
+          </form>
+        ) : null}
+
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div className="p-3 rounded border border-stone-border bg-stone/20">
             <div className="font-mono text-[10px] uppercase text-ink-muted">Page Views</div>
